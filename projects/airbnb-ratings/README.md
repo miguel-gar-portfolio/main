@@ -27,12 +27,15 @@ The assignment brief is in [`indicaciones.pdf`](indicaciones.pdf) and the datase
 
 Test-set comparison:
 
-| Model | Macro-F1 | Accuracy | QWK | MAE |
-| --- | --- | --- | --- | --- |
-| `xgb_nominal_thr` (chosen) | 0.3521 | 0.4078 | 0.2894 | 6.0708 |
-| `frank_hall_xgb_thr` | 0.3174 | – | – | – |
-| `xgb_regression` | 0.2445 | – | – | 5.2429 |
-| Dummy baselines | 0.0909 | – | – | – |
+| Model | MAE | QWK | Macro-F1 | Accuracy | Class MAE |
+| --- | --- | --- | --- | --- | --- |
+| Dummy median regression | 5.6349 | 0.0000 | 0.0909 | 0.2941 | 0.9532 |
+| Dummy most-frequent classifier | 5.7768 | 0.0000 | 0.0909 | 0.2941 | 0.9532 |
+| `xgb_regression` | **5.2429** | 0.2739 | 0.2445 | 0.3680 | **0.8458** |
+| `xgb_nominal` | 7.4056 | 0.2832 | 0.3472 | 0.3911 | 1.0108 |
+| `xgb_nominal_thr` (chosen) | 6.0708 | **0.2894** | **0.3521** | **0.4078** | 0.9236 |
+| `frank_hall_xgb` | 8.2896 | 0.2489 | 0.2822 | 0.3435 | 1.1846 |
+| `frank_hall_xgb_thr` | 6.9226 | 0.2402 | 0.3174 | 0.3720 | 1.0701 |
 
 The nominal classifier with temperature scaling and thresholds is the selected model. The regression has the lowest MAE but a much lower macro-F1, so it is not preferred when predicting the quality band matters. Figures are exported to [`reports/figures/`](reports/figures/); the written reports (analysts and sponsor versions, Spanish and English, plus the defence slides) are in [`reports/memoria/`](reports/memoria/).
 
