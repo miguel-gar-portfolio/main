@@ -31,6 +31,7 @@ portfolio/
 | [kernel-regression](projects/kernel-regression/) | Kernel density and kernel regression on the UCI Auto MPG sample | R, Quarto, ks, np | Complete |
 | [feature-selection-boosting](projects/feature-selection-boosting/) | LDA, gradient boosting, and XGBoost on a two-class clothing sample | R, caret, xgboost | Complete |
 | [dungeons](projects/dungeons/) | Ordinal and binary prediction of RPG dungeon difficulty | R, Quarto, caret, randomForest | Complete |
+| [airbnb-ratings](projects/airbnb-ratings/) | Regression, nominal and ordinal XGBoost models of Airbnb Paris review ratings | Python, XGBoost, scikit-learn | Complete |
 
 ## Tech stack
 

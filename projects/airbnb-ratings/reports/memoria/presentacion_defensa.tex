@@ -1,0 +1,337 @@
+% !TEX program = pdflatex
+% Defensa TFM (~20 minutos). Compilar desde reports/memoria/:
+%   pdflatex presentacion_defensa.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tikz}
+
+\graphicspath{{../figures/}{./}}
+
+\definecolor{USred}{cmyk}{0,1.00,0.65,0.34}
+\usecolortheme[named=USred]{structure}
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\title{Formulación del target en valoraciones Airbnb}
+\subtitle{Regresión, clasificación nominal y ordinal\\Máster en Ciencia de Datos y Big Data}
+\author{Miguel García Moreno}
+\institute{Universidad de Sevilla}
+\date{}
+
+\begin{document}
+
+%----------------------------------------------------------------------
+\begin{frame}
+  \titlepage
+\end{frame}
+
+%==================== 1. Motivación ===================================
+\begin{frame}{Motivación de negocio}
+  \begin{block}{Situación}
+    Empresa de alquiler vacacional en París: ¿qué factores se asocian a
+    valoraciones altas y qué acciones priorizar?
+  \end{block}
+  \begin{block}{Complicación}
+    \texttt{review\_scores\_rating} (0--100) está \textbf{sesgado} y \textbf{apilado en 100}: la forma de modelar el
+    target es una decisión de diseño, no solo de algoritmo.
+  \end{block}
+  \begin{alertblock}{Hipótesis}
+    La satisfacción (rating) se traduce en mayor demanda; el modelo debe
+    ser interpretable y accionable, no un score opaco.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Objetivos}
+  \begin{enumerate}
+    \item Comparar tres modelizaciones sobre la variable objetivo:
+          \begin{itemize}
+            \item regresión continua (0--100),
+            \item clasificación \textbf{nominal} (5 bandas),
+            \item clasificación \textbf{ordinal} (Frank--Hall).
+          \end{itemize}
+    \item Elegir el enfoque según el \textbf{objetivo de evaluación}
+          (error numérico vs.\ discriminación por banda).
+    \item Extraer factores asociados (SHAP) y traducirlos a
+          recomendaciones orientativas.
+  \end{enumerate}
+\end{frame}
+
+%==================== 2. Datos ========================================
+\begin{frame}{Datos}
+  \begin{itemize}
+    \item Fuente: extracto estilo Inside Airbnb (listings París).
+    \item \textbf{64\,690} anuncios en París; \textbf{48\,036} con target
+          observado.
+    \item Partición estratificada por banda: train / val / test =
+          \textbf{38\,428 / 4\,804 / 4\,804} (80/10/10, $rs=42$).
+    \item Mismos conjuntos de datos para las tres formulaciones.
+  \end{itemize}
+  \vspace{0.4em}
+  \begin{block}{Alcance}
+    Solo París (v1): evita mezclar monedas, mercados y contextos
+    turísticos.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Distribución del target}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\textwidth]{train_scores_distribution.png}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      Concentración extrema en valores altos, con pico en 100.\\[0.6em]
+      Implica:
+      \begin{itemize}
+        \item clases desbalanceadas,
+        \item MAE podría ser engañoso,
+        \item necesidad de métricas por banda (macro-F1, QWK).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Bandas de calidad (a priori)}
+  Cortes fijados en train:
+  \[
+  [0,79],\ (79,89],\ (89,94],\ (94,99],\ (99,100].
+  \]
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \includegraphics[width=\textwidth]{train_class_distribution.png}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \small
+      La cola baja se colapsa por escasez.\\[0.4em]
+      Las bandas altas concentran la masa y pueden dominar el accuracy.\\[0.4em]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Fugas, IDs y missingness}
+  \begin{block}{Se evita leakage}
+    Sin sub-scores (\texttt{review\_scores\_*} parciales) ni agregados
+    de \texttt{reviews.csv}: se rellenan junto a la nota global.
+  \end{block}
+  \begin{itemize}
+    \item Se eliminan \texttt{listing\_id}, \texttt{host\_id}, \texttt{name}.
+    \item \texttt{host\_response\_time} ausente $\to$ categoría
+          \texttt{unknown}.
+    \item Amenities JSON $\to$ binarias (\texttt{has\_hot\_water}, etc.).
+  \end{itemize}
+\end{frame}
+
+%==================== 4. Modelos ======================================
+\begin{frame}{Formulaciones}
+  \small
+  \begin{itemize}
+    \item Baselines: mediana (reg.) y moda (clf.).
+    \item \textbf{XGBoost regresión} sobre 0--100; bandas con los mismos cortes.
+    \item \textbf{XGBoost nominal} multiclase (+ variante \texttt{\_thr}).
+    \item \textbf{Frank--Hall ordinal}: $K-1$ XGBoost binarios
+          $P(Y>k)$ (+ \texttt{\_thr}).
+  \end{itemize}
+  \vspace{0.6em}
+  \begin{block}{Calibración (solo val., congelada antes de test)}
+    \emph{Temperature scaling} ($T$ por NLL) + umbrales por clase $t_k$
+    que maximizan macro-F1 en validación.\\
+    El sufijo \texttt{\_thr} \textbf{no} reentrena: cambia calibración y
+    regla de decisión.
+  \end{block}
+  \begin{alertblock}{Método}
+    Cada modelo produce predicción en \textbf{0--100} y en
+    \textbf{índice de clase}; se evalúan con métricas complementarias
+    (MAE / macro-F1 / QWK).
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Decisión con umbrales $t_k$ (ejemplo)}
+  \small
+  Clase elegible si $P_T(k)\ge t_k$. Entre elegibles se elige
+  $\displaystyle s_k=\frac{P_T(k)-t_k}{1-t_k}$ (máximo $s_k$).
+  Si ninguna supera su umbral $\to$ $\arg\max_k P_T(k)$.
+  \vspace{0.4em}
+  \centering
+  \begin{tikzpicture}[x=2.6cm,y=3.2cm]
+    % axes
+    \draw[->] (0,0) -- (0,1.08) node[above] {\scriptsize $P$};
+    \draw[->] (-0.15,0) -- (2.35,0);
+    \foreach \y in {0.2,0.4,0.6,0.8,1.0} {
+      \draw[gray!40] (-0.05,\y) -- (2.3,\y);
+    }
+    \node[left,font=\scriptsize] at (-0.05,0.2) {0,2};
+    \node[left,font=\scriptsize] at (-0.05,0.4) {0,4};
+    \node[left,font=\scriptsize] at (-0.05,0.6) {0,6};
+    \node[left,font=\scriptsize] at (-0.05,0.8) {0,8};
+    \node[left,font=\scriptsize] at (-0.05,1.0) {1};
+    % Class A: P=0.40, t=0.36
+    \fill[USred!35] (0.25,0) rectangle (0.75,0.40);
+    \draw[thick] (0.25,0) rectangle (0.75,0.40);
+    \draw[thick,dashed,blue] (0.20,0.36) -- (0.80,0.36);
+    \node[font=\scriptsize,blue] at (0.50,0.36) [right] {$t_A{=}0{,}36$};
+    \node[font=\small,anchor=north] at (0.50,-0.02) {clase $A$};
+    \node[font=\scriptsize] at (0.50,0.20) {$P_A{=}0{,}40$};
+    \node[font=\scriptsize,USred] at (0.50,-0.18) {$s_A{=}0{,}06$};
+    % Class B: P=0.45, t=0.20
+    \fill[USred!55] (1.35,0) rectangle (1.85,0.45);
+    \draw[thick] (1.35,0) rectangle (1.85,0.45);
+    \draw[thick,dashed,blue] (1.30,0.20) -- (1.90,0.20);
+    \node[font=\scriptsize,blue] at (1.60,0.20) [right] {$t_B{=}0{,}20$};
+    \node[font=\small,anchor=north] at (1.60,-0.02) {clase $B$};
+    \node[font=\scriptsize] at (1.60,0.225) {$P_B{=}0{,}45$};
+    \node[font=\scriptsize,USred] at (1.60,-0.18) {$s_B{=}0{,}31$};
+    % winner
+    \node[draw,rounded corners,fill=green!15,font=\small,align=center]
+      at (1.1,0.95) {Ambas elegibles $\Rightarrow$ gana $B$\\
+      (mayor exceso normalizado $s_k$)};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Modelo elegido (referencia: macro-F1)}
+  \textbf{\texttt{xgb\_nominal\_thr}}
+  \begin{itemize}
+    \item XGBoost multiclase + $T=1{,}21$ + umbrales
+          $t_k=[0{,}36;\,0{,}20;\,0{,}10;\,0{,}11;\,0{,}13]$.
+    \item Hiperparámetros vía CV; early stopping
+          (\texttt{best\_iteration}=633).
+    \item Test: macro-F1 \textbf{0,35}; exactitud \textbf{0,41};
+          MAE 6,07; QWK 0,29.
+    \item Baseline modal: macro-F1 0,09; exactitud 0,29.
+  \end{itemize}
+  \vfill
+  \tiny Uso previsto: diagnóstico offline / priorización. No scoring
+  causal en producción.
+\end{frame}
+
+%==================== 5. Resultados ===================================
+\begin{frame}{Resultados en test}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Modelo & MAE & QWK & Macro-F1 & MAE cl. & Acc. \\
+    \midrule
+    dummy mediana / moda     & 5,63--5,78 & 0,00 & 0,09 & 0,95 & 0,29 \\
+    xgb\_regression          & \textbf{5,24} & 0,27 & 0,24 & \textbf{0,85} & 0,37 \\
+    xgb\_nominal             & 7,41 & 0,28 & 0,35 & 1,01 & 0,39 \\
+    \textbf{xgb\_nominal\_thr} & 6,07 & \textbf{0,29} & \textbf{0,35} & 0,92 & \textbf{0,41} \\
+    frank\_hall (+ thr)      & 6,92--8,29 & 0,24 & 0,28--0,32 & 1,07--1,18 & 0,34--0,37 \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{MAE y MAE de clase}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{model_mae_class_mae.png}
+\end{frame}
+
+\begin{frame}{Macro-F1}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{model_macro_f1.png}
+\end{frame}
+
+\begin{frame}{¿qué modelo ``gana''?}
+  \begin{itemize}
+    \item \textbf{Regresión}: menor MAE (mejor en distancia 0--100), pero
+          peor macro-F1; tiende a concentrarse cerca de la moda.
+    \item \textbf{Nominal + thr}: mejor macro-F1 / accuracy / QWK;
+          discrimina mejor entre bandas.
+    \item \textbf{Ordinal}: no supera al nominal pese a modelar el orden.
+  \end{itemize}
+  \vspace{0.6em}
+  \begin{alertblock}{Nota}
+    El mejor modelo depende del enfoque y de la métrica considerada
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Confusión: baseline y regresión}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{confusion_pair_baseline_reg.png}\\[0.3em]
+  \small Regresión casi no predice la cola baja $[0,79]$.
+\end{frame}
+
+\begin{frame}{Confusión: nominal vs.\ nominal + thr}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{confusion_pair_nominal.png}\\[0.3em]
+  \small Mejor F1 en bandas altas; thr equilibra un poco más la masa.
+\end{frame}
+
+\begin{frame}{Confusión: Frank--Hall vs.\ Frank--Hall + thr}
+  \centering
+  \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{confusion_pair_frank_hall.png}\\[0.3em]
+  \small Sin thr, sesgo fuerte hacia $(99,100]$; thr lo corrige parcialmente.
+\end{frame}
+
+\begin{frame}{Importancia de variables}
+  \centering
+  \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{feature_importance_models.png}
+\end{frame}
+
+%==================== 6. Cierre =======================================
+\begin{frame}{Recomendaciones orientativas}
+  Derivadas de SHAP; hipótesis para A/B:
+  \begin{enumerate}
+    \item \textbf{Superhost}: mantener/alcanzar el estatus.
+    \item \textbf{Capacidad}: probar anuncios de menor capacidad
+          (p.\ ej.\ hasta 2 huéspedes).
+    \item \textbf{Estancias largas}: permitir long stays en pruebas
+          controladas.
+    \item \textbf{Precio}: asociado a bandas mejores en el modelo;
+          contrastar con elasticidad de demanda.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Limitaciones y siguientes pasos}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Límites}
+      \begin{itemize}
+        \item Macro-F1 $\approx 0{,}35$: insuficiente para
+              automatizar decisiones críticas.
+        \item Solo París
+        \item Bandas a priori: compromiso interpretación / soporte.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Siguiente}
+      \begin{itemize}
+        \item Modelo en dos etapas:
+              $P(Y{=}100)$ y $P(Y\mid Y\neq 100)$.
+        \item Métrica híbrida
+              $\alpha\cdot\mathrm{QWK}+(1-\alpha)F1_{\mathrm{macro}}$.
+        \item Robustez multi-ciudad con reentrenamiento local.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Conclusiones}
+  \begin{enumerate}
+    \item El rating Airbnb es un problema de \textbf{enfoque}:
+          formulaciones distintas responden a objetivos distintos.
+    \item \textbf{Regresión} gana en MAE; \textbf{nominal + thr} gana
+          en discriminación por banda (macro-F1 / QWK / acc.).
+    \item Calibración (\emph{temperature scaling} + umbrales) aporta
+          ganancias claras sin reentrenar.
+    \item SHAP prioriza superhost, cartera del host, precio y políticas
+          de estancia
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{}
+  \centering
+  \vspace{1.5cm}
+  {\LARGE\bfseries Gracias}\\[1.2em]
+  {\large Preguntas}\\[2em]
+  {\small Miguel García Moreno}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,355 @@
+%!TEX TS-program = pdflatex
+%!TEX encoding = utf8
+\documentclass[12pt, oneside]{book}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{float}
+\usepackage[english]{babel}
+%% FONTS: libertine+biolinum+stix
+\usepackage[mono=false]{libertine}
+\usepackage[notext]{stix}
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage[usenames]{color}
+\usepackage{wrapfig}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[export]{adjustbox}
+\usepackage{booktabs}
+\usepackage{inconsolata}
+\usepackage{subcaption}
+\usepackage{csquotes}
+\usepackage[style=apa,backend=biber]{biblatex}
+\addbibresource{referencias.bib}
+
+% =====================
+% = Important data =
+% =====================
+\title{Report for the Sponsor}
+\author{Miguel García Moreno}
+\date{\today}
+\newcommand{\tutores}[1]{\newcommand{\guardatutores}{#1}}
+\tutores{Prof. Antonio Beato Moreno}
+
+% ======================
+% = Title pages =
+% ======================
+\makeatletter
+\edef\maintitle{\@title}
+\renewcommand\maketitle{%
+  \begin{titlepage}
+      \vspace*{1.5cm}
+      \parskip=0pt
+      \Huge\bfseries
+      \begin{center}
+          \leavevmode\includegraphics[totalheight=6cm]{logo-us.png}\\[2cm]
+          \@title
+      \end{center}
+      \vspace{1cm}
+      \begin{center}
+          \@author
+      \end{center}
+  \end{titlepage}
+
+  \begin{titlepage}
+  \parindent=0pt
+  \begin{flushleft}
+  \vspace*{1.5mm}
+  \setlength\baselineskip{0pt}
+  \setlength\parskip{0mm}
+  \begin{center}
+      \leavevmode\includegraphics[totalheight=4.5cm]{logo-us.png}
+  \end{center}
+  \end{flushleft}
+  \vspace{1cm}
+  \bgroup
+  \Large \bfseries
+  \begin{center}
+  \@title
+  \end{center}
+  \egroup
+  \vspace*{.5cm}
+  \begin{center}
+  \@author
+  \end{center}
+  \vspace*{1.8cm}
+  \begin{flushright}
+  \begin{minipage}{8.45cm}
+      Report submitted as part of the requirements for the degree of Master in Data Science and Big Data, 6th edition, by the Centro de Formación Permanente of the Universidad de Sevilla.
+
+  \end{minipage}\par
+   \end{flushright}
+      \vspace*{\fill}
+   \end{titlepage}
+   \pagestyle{tfg}
+   \renewcommand{\chaptermark}[1]{\markright{\thechapter.\space ##1}}
+   \renewcommand{\sectionmark}[1]{}
+   \renewcommand{\subsectionmark}[1]{}\renewcommand{\subsubsectionmark}[1]{}
+  }
+\makeatother
+
+% ======================================
+% = University of Seville color =
+% ======================================
+\usepackage{tikz}
+\definecolor{USred}{cmyk}{0,1.00,0.65,0.34}
+
+% =========
+% = Other =
+% =========
+\usepackage{tabularx}
+\usepackage{enumitem}
+\setlist{noitemsep}
+
+% ==========================
+% = Mathematics and corollaries =
+% ==========================
+\usepackage{amsthm}
+\usepackage{thmtools}
+\newcommand{\marcador}{\vrule height 10pt depth 2pt width 2pt \hskip .5em\relax}
+\newcommand{\cabeceraespecial}{%
+    \color{USred}%
+    \normalfont\bfseries}
+\declaretheoremstyle[
+    spaceabove=\medskipamount,
+    spacebelow=\medskipamount,
+    headfont=\cabeceraespecial\marcador,
+    notefont=\cabeceraespecial,
+    notebraces={(}{)},
+    bodyfont=\normalfont\itshape,
+    postheadspace=1em,
+    numberwithin=chapter,
+    headindent=0pt,
+    headpunct={.}
+    ]{importante}
+\declaretheoremstyle[
+    spaceabove=\medskipamount,
+    spacebelow=\medskipamount,
+    headfont=\normalfont\itshape\color{USred},
+    notefont=\normalfont,
+    notebraces={(}{)},
+    bodyfont=\normalfont,
+    postheadspace=1em,
+    numberwithin=chapter,
+    headindent=0pt,
+    headpunct={.}
+    ]{normal}
+\declaretheoremstyle[
+    spaceabove=\medskipamount,
+    spacebelow=\medskipamount,
+    headfont=\normalfont\itshape\color{USred},
+    notefont=\normalfont,
+    notebraces={(}{)},
+    bodyfont=\normalfont,
+    postheadspace=1em,
+    headindent=0pt,
+    headpunct={.},
+    numbered=no,
+    qed=\color{USred}\marcador
+    ]{demostracion}
+
+\declaretheorem[name=Remark, style=normal]{remark}
+\declaretheorem[name=Corollary, style=normal]{corollary}
+\declaretheorem[name=Proposition, style=normal]{proposition}
+\declaretheorem[name=Lemma, style=normal]{lemma}
+\declaretheorem[name=Theorem, style=importante]{theorem}
+\declaretheorem[name=Definition, style=importante]{definition}
+\declaretheorem[name=Property, style=importante]{propiedad}
+\let\proof=\undefined
+\declaretheorem[name=Proof, style=demostracion]{proof}
+
+% ============================
+% = Page layout =
+% ============================
+\usepackage[
+	a4paper,
+    textwidth=80ex,
+]{geometry}
+
+\linespread{1.069}
+\parskip=10pt plus 1pt minus .5pt
+\frenchspacing
+
+% ==============================
+% = Title formatting =
+% ==============================
+\usepackage[explicit]{titlesec}
+
+\newcommand{\hsp}{\hspace{20pt}}
+\titleformat{\chapter}[hang]
+    {\Huge\sffamily\bfseries}
+    {\thechapter\hsp\textcolor{USred}{\vrule width 2pt}\hsp}{0pt}
+    {#1}
+\titleformat{\section}
+  {\normalfont\Large\sffamily\bfseries}{\thesection\space\space}
+  {1ex}
+  {#1}
+\titleformat{\subsection}
+  {\normalfont\large\sffamily}{\thesubsection\space\space}
+  {1ex}
+  {#1}
+\titleformat{\subsubsection}
+  {\normalfont\large\sffamily}{\thesubsubsection}
+  {1ex}
+  {#1}
+% =======================
+% = Page headers =
+% =======================
+\usepackage{fancyhdr}
+\usepackage{emptypage}
+\fancypagestyle{plain}{%
+    \fancyhf{}%
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+\fancypagestyle{tfg}{%
+    \fancyhf{}%
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+    \fancyhead[LE]{{\normalsize\color{USred}\bfseries\thepage}\quad
+                    \small\textsc{\MakeLowercase{\maintitle}}}
+    \fancyhead[RO]{\small\textsc{\MakeLowercase{\rightmark}}%
+                    \quad{\normalsize\bfseries\color{USred}\thepage}}%
+                    }
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=USred,
+  citecolor=USred,
+  urlcolor=USred
+}
+
+% =============================
+% = The document starts here =
+% =============================
+\begin{document}
+
+\maketitle
+
+\frontmatter
+
+\tableofcontents
+
+\mainmatter
+
+\chapter{Project Objectives}
+
+\paragraph{Situation.}
+This project is framed as a fictional request from a company that rents housing in Paris and needs to understand how to make its clients as satisfied as possible with their accommodation. The starting hypothesis is that higher customer satisfaction may be associated with a larger number of bookings, and insofar as this holds, there is a need for solutions based on data science. The model is therefore designed to answer which variables are associated with high property ratings and which factors can guide business actions.
+
+\paragraph{Complication.}
+This project uses the Airbnb property dataset and aims to model the variable "rating". This variable is perhaps the most relevant in the dataset, since it is information the tenant provides once the stay has ended and it later has a very strong impact on the decisions of prospective tenants. Poor ratings can lead potential tenants to explore alternative options whose ratings reflect greater satisfaction.
+
+\paragraph{Objectives.}
+The first objective is to find a model that meets the business needs and, in parallel, the work aims to contribute to research on which type of modelling is most appropriate for this variable, by creating three distinct approaches: continuous, categorical and ordinal. These three ways of modelling the target variable are compared to determine which is most suitable, looking not only at the average error committed but also at the goodness of fit within each category. A model capable of producing predictions in the right categories may be more useful than one that simply minimises the average error, especially since the variable has an evaluative nature.
+
+Secondary objectives, no less relevant, are correct data extraction, a detailed, customised and appropriate treatment of the different features, feature engineering, data visualisation and the interpretation of results that generate answers and points of action.
+
+\chapter{Main Achievements}
+
+The project delivers a model that classifies each Paris listing into a \emph{quality band} of rating (from low to excellent) based on information available when the listing is published or managed. The chosen approach --categorical classification with threshold adjustment-- clearly outperforms a baseline that always predicts the most frequent category, and performs better in the high rating intervals, which account for most of the market.
+
+\begin{itemize}
+    \item \textbf{What the model decides.} It assigns each property an interpretable quality band, not just an average score, to prioritise where to act.
+    \item \textbf{Where it performs best.} Accuracy is higher for high ratings (roughly 4 out of 10 listings correctly classified on the test set; higher still in the upper bands). In lower categories there is a large room for improvement, given the scarcity of data.
+    \item \textbf{Which factors to prioritise.} The three modelling approaches agree that being a \emph{superhost} and the number of properties the host has discriminate strongly between bands. In the chosen model, basic services (hot water, internet), price and allowing long stays also stand out.
+    \item \textbf{How to use it.} It is useful for offline diagnosis and prioritisation: reviewing profiles in low bands or simulating listing changes.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{sponsor_key_factors.png}
+    \caption{Main factors that discriminate the quality category (chosen model).}
+    \label{fig:feature_importance}
+\end{figure}
+
+
+\chapter{Chosen Approach}
+
+The project is approached as a data science commission on Paris accommodation ratings: observable variables are prepared before the overall score is known, interpretable rating intervals are defined, and three ways of modelling the rating are compared (continuous, categorical and ordered categorical). The technical detail of algorithms and hyperparameters is given in the analysts' report.
+
+\section{Data preparation and management}
+The work uses Paris listings with an observed rating. Only variables observable before the rating are used (for example, partial scores that would not yet be available are excluded), and numerous variables are included through correct data treatment, for example whether or not the property has hot water. The rating interval categories are fixed seeking a balance between business interpretation and a sufficient number of observations per interval.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{train_class_distribution.png}
+    \caption{Distribution of listings by quality band in the training set.}
+    \label{fig:train_class_distribution}
+\end{figure}
+
+\section{Project context and requirements}
+The project is framed as a fictional commission to a short-term rental company. There were no real interviews with the organisation; instead, the following assumptions were set, which shaped the design:
+
+\begin{itemize}
+    \item The business objective is to identify variables associated with high ratings and to guide possible host or operational actions (not to predict price or booking volume).
+    \item Partial rating scores (cleanliness, location, etc.) must not be used as predictors, because they would not be available at the moment of decision and would constitute information leakage (\emph{leakage}).
+    \item The analysis is limited to Paris, to avoid mixing currencies, tourism contexts and heterogeneous local markets.
+    \item The client prefers recommendations that can be translated into business actions over a single, opaque continuous score.
+\end{itemize}
+
+It is assumed, as a starting hypothesis not demonstrated with these data, that higher satisfaction may be associated with more commercial activity.
+
+\section{Analysis methodology}
+The data are split into training, validation and test sets: tuning decisions are made with validation, and the test set is used only once to assess model performance. The continuous rating prediction and the band classification are compared (with and without adjustment of the decision rule). The comparison focuses on which formulation best serves the business objective: minimising numerical error or correctly assigning each quality band.
+
+\chapter{Model Description}
+\begin{itemize}
+	\item \textbf{Basic methodology.} Prediction of the rating category of a property from variables observable before or when the listing is published (host profile, price, capacity, services, stay policy, etc.).
+	\item \textbf{Model.} Quality band classifier, calibrated and with decision thresholds adjusted to balance accuracy across categories. The technical detail is given in the analysts' report.
+	\item \textbf{Intended use.} Offline diagnosis and prioritisation of listings (for example, reviewing listings in low bands or simulating profiles).
+	\item \textbf{Limitations.} It is not sufficient to automate critical decisions; the model performs better in high rating intervals, which hold more data.
+	\item \textbf{Scope of application.}
+		\begin{itemize}
+			\item About 107,000 listings registered in Paris on the Airbnb portal \parencite{airbnbParisStays}.
+			\item The methodology could be applied to other municipalities through retraining and local validation, without guaranteeing the same results because of cultural, social and economic differences.
+		\end{itemize}
+\end{itemize}
+
+\chapter{Main Results Supported by the Data}
+The category classifier with optimised decision thresholds balances accuracy across categories better than a baseline that always predicts the most frequent category. A continuous prediction of the rating reduces the average error more on the 0--100 scale, but discriminates the bands worse. There is no single winner for all objectives: the choice depends on whether the business prioritises numerical error or the correct classification by quality band.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{sponsor_band_hit_rate.png}
+    \caption{Where the model is right compared with a baseline, by quality band.}
+    \label{fig:sponsor_band_hit_rate}
+\end{figure}
+
+The model predicts better in the high rating bands, which hold more listings; in low categories there is a large room for improvement, given the scarcity of data. The following figure summarises variables that may be of interest to the business: those features that the model associates with better ratings. From these most relevant characteristics, action strategies for properties can be proposed, to be followed up by causal statistical studies.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{sponsor_action_summary.png}
+    \caption{Levers associated with better ratings (association found by the model, not causality).}
+    \label{fig:sponsor_action_summary}
+\end{figure}
+
+Overall, the model helps to interpret which factors deserve attention and lays the groundwork for post-analyses that create business guidelines. The details of metrics, calibration and technical diagnostics are given in the analysts' report.
+
+\chapter{Recommendations and Next Steps}
+
+The following courses of action are built from the patterns that the model associates with better ratings. If causality is confirmed in controlled statistical tests, improving ratings through these action points would improve customer satisfaction.
+
+\begin{itemize}
+\item \textbf{Price.} Higher prices are associated with better categories in the model; an A/B experiment is suggested to check whether there is causality. If demonstrated, ratings could improve with greater returns and without additional capital investment.
+\item \textbf{Capacity.} More guests are associated with worse ratings; prioritise listings with reduced capacity in A/B tests. If verified, the investment would be low: implementation would consist of converting guest rooms into spaces that provide services missing from the property.
+\item \textbf{Long stays.} Allowing long stays appears linked to high rating intervals; it should be accompanied by operational monitoring (occupancy, cancellations and average rating).
+\item \textbf{\emph{Superhost}.} Reaching and maintaining this status is associated with better ratings. It sets a behavioural standard (fast responses, low cancellation rates) without great effort for the company. The immediate benefit is greater customer trust thanks to the platform's certification; the real impact must be tested statistically.
+\end{itemize}
+
+\paragraph{Benefits and risks of adopting the model.}
+\begin{itemize}
+\item \textbf{Benefits.} Prioritise actions on listings in low bands, align properties and operations with factors associated with better ratings, and communicate results in an interpretable way to the rest of the organisation.
+\item \textbf{Risks.} Bias towards high ratings (where there is more data due to the distribution itself); misuse as automation of pricing or booking acceptance; exporting the Paris model to other locations without retraining and validation.
+\item \textbf{Mitigation.} Validate each action with A/B experiments, limit use to offline diagnosis and operational monitoring of the model to improve it, and detect changes in the market or in platform policy (competitive intelligence).
+\end{itemize}
+
+\backmatter
+\printbibliography[heading=bibintoc, title={References}]
+\end{document}

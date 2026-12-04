@@ -1,0 +1,1037 @@
+%!TEX TS-program = pdflatex
+%!TEX encoding = utf8
+\documentclass[12pt, oneside]{book}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{float}
+\usepackage[english]{babel}
+%% FONTS: libertine+biolinum+stix
+\usepackage[mono=false]{libertine}
+\usepackage[notext]{stix}
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage[usenames]{color}
+\usepackage{wrapfig}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[export]{adjustbox}
+\usepackage{booktabs}
+\usepackage{inconsolata}
+\usepackage{subcaption}
+\usepackage{csquotes}
+\usepackage[style=apa,backend=biber]{biblatex}
+\addbibresource{referencias.bib}
+
+% =====================
+% = Important data =
+% =====================
+\title{Report for Analysts}
+\author{Miguel García Moreno}
+\date{\today}
+\newcommand{\tutores}[1]{\newcommand{\guardatutores}{#1}}
+\tutores{Prof. Antonio Beato Moreno}
+
+% ======================
+% = Title pages =
+% ======================
+\makeatletter
+\edef\maintitle{\@title}
+\renewcommand\maketitle{%
+  \begin{titlepage}
+      \vspace*{1.5cm}
+      \parskip=0pt
+      \Huge\bfseries
+      \begin{center}
+          \leavevmode\includegraphics[totalheight=6cm]{logo-us.png}\\[2cm]
+          \@title
+      \end{center}
+      \vspace{1cm}
+      \begin{center}
+          \@author
+      \end{center}
+  \end{titlepage}
+
+  \begin{titlepage}
+  \parindent=0pt
+  \begin{flushleft}
+  \vspace*{1.5mm}
+  \setlength\baselineskip{0pt}
+  \setlength\parskip{0mm}
+  \begin{center}
+      \leavevmode\includegraphics[totalheight=4.5cm]{logo-us.png}
+  \end{center}
+  \end{flushleft}
+  \vspace{1cm}
+  \bgroup
+  \Large \bfseries
+  \begin{center}
+  \@title
+  \end{center}
+  \egroup
+  \vspace*{.5cm}
+  \begin{center}
+  \@author
+  \end{center}
+  \vspace*{1.8cm}
+  \begin{flushright}
+  \begin{minipage}{8.45cm}
+      Report submitted as part of the requirements for the degree of Master in Data Science and Big Data, 6th edition, by the Centro de Formación Permanente of the Universidad de Sevilla.
+
+  \end{minipage}\par
+  \begin{tabularx}{8.45cm}[b]{@{}l}
+      \guardatutores
+  \end{tabularx}
+   \end{flushright}
+      \vspace*{\fill}
+   \end{titlepage}
+   \pagestyle{tfg}
+   \renewcommand{\chaptermark}[1]{\markright{\thechapter.\space ##1}}
+   \renewcommand{\sectionmark}[1]{}
+   \renewcommand{\subsectionmark}[1]{}\renewcommand{\subsubsectionmark}[1]{}
+  }
+\makeatother
+
+% ======================================
+% = University of Seville color =
+% ======================================
+\usepackage{tikz}
+\definecolor{USred}{cmyk}{0,1.00,0.65,0.34}
+
+% =========
+% = Other =
+% =========
+\usepackage{tabularx}
+\usepackage{enumitem}
+\setlist{noitemsep}
+
+% ==========================
+% = Mathematics and corollaries =
+% ==========================
+\usepackage{amsthm}
+\usepackage{thmtools}
+\newcommand{\marcador}{\vrule height 10pt depth 2pt width 2pt \hskip .5em\relax}
+\newcommand{\cabeceraespecial}{%
+    \color{USred}%
+    \normalfont\bfseries}
+\declaretheoremstyle[
+    spaceabove=\medskipamount,
+    spacebelow=\medskipamount,
+    headfont=\cabeceraespecial\marcador,
+    notefont=\cabeceraespecial,
+    notebraces={(}{)},
+    bodyfont=\normalfont\itshape,
+    postheadspace=1em,
+    numberwithin=chapter,
+    headindent=0pt,
+    headpunct={.}
+    ]{importante}
+\declaretheoremstyle[
+    spaceabove=\medskipamount,
+    spacebelow=\medskipamount,
+    headfont=\normalfont\itshape\color{USred},
+    notefont=\normalfont,
+    notebraces={(}{)},
+    bodyfont=\normalfont,
+    postheadspace=1em,
+    numberwithin=chapter,
+    headindent=0pt,
+    headpunct={.}
+    ]{normal}
+\declaretheoremstyle[
+    spaceabove=\medskipamount,
+    spacebelow=\medskipamount,
+    headfont=\normalfont\itshape\color{USred},
+    notefont=\normalfont,
+    notebraces={(}{)},
+    bodyfont=\normalfont,
+    postheadspace=1em,
+    headindent=0pt,
+    headpunct={.},
+    numbered=no,
+    qed=\color{USred}\marcador
+    ]{demostracion}
+
+\declaretheorem[name=Remark, style=normal]{remark}
+\declaretheorem[name=Corollary, style=normal]{corollary}
+\declaretheorem[name=Proposition, style=normal]{proposition}
+\declaretheorem[name=Lemma, style=normal]{lemma}
+\declaretheorem[name=Theorem, style=importante]{theorem}
+\declaretheorem[name=Definition, style=importante]{definition}
+\declaretheorem[name=Property, style=importante]{propiedad}
+\let\proof=\undefined
+\declaretheorem[name=Proof, style=demostracion]{proof}
+
+% ============================
+% = Page layout =
+% ============================
+\usepackage[
+	a4paper,
+    textwidth=80ex,
+]{geometry}
+
+\linespread{1.069}
+\parskip=10pt plus 1pt minus .5pt
+\frenchspacing
+
+% ==============================
+% = Title formatting =
+% ==============================
+\usepackage[explicit]{titlesec}
+
+\newcommand{\hsp}{\hspace{20pt}}
+\titleformat{\chapter}[hang]
+    {\Huge\sffamily\bfseries}
+    {\thechapter\hsp\textcolor{USred}{\vrule width 2pt}\hsp}{0pt}
+    {#1}
+\titleformat{\section}
+  {\normalfont\Large\sffamily\bfseries}{\thesection\space\space}
+  {1ex}
+  {#1}
+\titleformat{\subsection}
+  {\normalfont\large\sffamily}{\thesubsection\space\space}
+  {1ex}
+  {#1}
+\titleformat{\subsubsection}
+  {\normalfont\large\sffamily}{\thesubsubsection}
+  {1ex}
+  {#1}
+% =======================
+% = Page headers =
+% =======================
+\usepackage{fancyhdr}
+\usepackage{emptypage}
+\fancypagestyle{plain}{%
+    \fancyhf{}%
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+\fancypagestyle{tfg}{%
+    \fancyhf{}%
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+    \fancyhead[LE]{{\normalsize\color{USred}\bfseries\thepage}\quad
+                    \small\textsc{\MakeLowercase{\maintitle}}}
+    \fancyhead[RO]{\small\textsc{\MakeLowercase{\rightmark}}%
+                    \quad{\normalsize\bfseries\color{USred}\thepage}}%
+                    }
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=USred,
+  citecolor=USred,
+  urlcolor=USred
+}
+
+% =============================
+% = The document starts here =
+% =============================
+\begin{document}
+
+\maketitle
+
+\frontmatter
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\markright{Abstract}
+
+This capstone project compares three approaches for modelling Airbnb property ratings in Paris: regression, nominal multiclass classification, and ordinal classification. The models are evaluated on the same test set using complementary performance metrics. While the regression model achieves the lowest numerical error, the nominal XGBoost classifier with probability calibration and class-specific thresholds obtains the best macro-F1 and accuracy. SHAP values are used to identify the variables that contribute most strongly to the predictions for each rating category. Overall, the results show that the most appropriate modelling approach depends on the evaluation objective and metric considered.
+
+\tableofcontents
+
+\mainmatter
+
+\chapter{Project Objectives}
+
+\paragraph{Situation.}
+This project is framed as a fictional request from a company that rents housing in Paris and needs to understand how to make its clients as satisfied as possible with their accommodation. The starting hypothesis is that higher customer satisfaction may be associated with a larger number of bookings, and insofar as this holds, there is a need for solutions based on data science. The model is therefore designed to answer which variables are associated with high property ratings and which factors can guide business actions.
+
+\paragraph{Complication.}
+This project uses the Airbnb property dataset and aims to model the variable "rating". This variable is perhaps the most relevant in the dataset, since it is information the tenant provides once the stay has ended and it later has a very strong impact on the decisions of prospective tenants. Poor ratings can lead potential tenants to explore alternative options whose ratings reflect greater satisfaction.
+
+\paragraph{Objectives.}
+The first objective is to find a model that meets the business needs and, in parallel, the work aims to contribute to research on which type of modelling is most appropriate for this variable, by creating three distinct approaches: continuous, categorical and ordinal. These three ways of modelling the target variable are compared to determine which is most suitable, looking not only at the average error committed but also at the goodness of fit within each category. A model capable of producing predictions in the right categories may be more useful than one that simply minimises the average error, especially since the variable has an evaluative nature.
+
+Secondary objectives, no less relevant, are correct data extraction, a detailed, customised and appropriate treatment of the different features, feature engineering, data visualisation and the interpretation of results that generate answers and points of action.
+
+\chapter{Main Achievements}
+The best-performing model is the nominal one, XGBoost + \emph{temperature scaling} + thresholds, with a macro-F1 of 0.35 and an accuracy of 0.41. Better results are obtained for the highest rating categories, at around 0.5 F1. This model outperforms the baseline, which only reaches a macro-F1 of 0.09 and a QWK of 0.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.1\textwidth]{feature_importance_models.png}
+    \caption{Feature importance (gain) by model.}
+    \label{fig:feature_importance}
+\end{figure}
+
+All three models agree that \texttt{host\_is\_superhost} and \texttt{host\_total\_listings\_count} are among the variables that best discriminate between categories (figure~\ref{fig:feature_importance}). In particular, for the nominal model, having hot water or internet also ranks among the top positions.
+
+The most important variables for the nominal model, according to SHAP values \parencite{lundberg2017shap}, and for the categories with the best scores, are the price of the property, the quality of being a superhost or not, allowing long stays, and having few properties for rent.
+
+The nominal model obtains better results than the ordinal Frank--Hall model, even though the nominal model ignores the ordering relationships between categories.
+
+Applying \emph{temperature scaling} and threshold optimisation improves the performance of both classifiers (nominal and ordinal) in terms of macro-F1, accuracy and numerical error, although not all metrics improve; for example, QWK for the ordinal model.
+
+\emph{Data leakage} is avoided by removing scoring variables that would not be available at the time of rating.
+
+
+\chapter{Approach Chosen and Model Details}
+
+\section{Data preparation and management}
+The data are provided by the company requesting the data science solution, so extraction is limited to reading the files that contain the rental data.
+
+Data transformation is one of the most fundamental action points of this project. To treat the data correctly, one starts by inspecting missing values in the target column and keeping the records whose target value is not null. The next step focuses on detecting information leakage (\emph{data leakage}). It is determined that some variables, for methodological reasons and because of the moment at which those data would become available, constitute an information leak that the model should not know when making the prediction; therefore all variables that record other kinds of ratings are discarded. These discarded variables are ratings of the property's location, its cleanliness and other user reviews. It is clear that the model results would improve considerably if this information were included; however, this would constitute an important methodological error, as explained.
+
+The variable \texttt{host\_since}, which comes in date format, must be converted to \texttt{host\_experience} as an integer so that the model can interpret it correctly. On the other hand, the column \texttt{host\_location} has too many categories, so a reformulation is considered appropriate: the country is taken as the more suitable geographic variable, creating \texttt{host\_country} and discarding the previous one. Next, the variable \texttt{amenities} is handled; it contains JSON-like strings with field-value pairs describing the different services offered in the properties. This variable therefore contains a large amount of information that must be treated to enrich the model; with the help of regular expressions, new binary categories that add value are created. Some of these categories are \texttt{has\_hot\_water} and \texttt{has\_privacy}. It is decided to keep the variable \texttt{neighbourhood} since the number of categories is not large. Finally, the variables are formatted and binary indicators \texttt{\{col\}\_missing} are added for columns with missing data. Numerical values are not filled in: XGBoost handles \texttt{NaN} natively in the tree splits, so the absence of a value can be used directly in learning. Binary variables are filled with 0 after creating the corresponding indicator. This treatment is common to the three formulations.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{missing_values_percentage.png}
+    \caption{Percentage of missing values per variable (missingness indicators).}
+    \label{fig:missing_values_percentage}
+\end{figure}
+Figure~\ref{fig:missing_values_percentage} shows the variables with the highest proportion of missing values. \texttt{host\_response\_rate} and \texttt{host\_acceptance\_rate} contain a large number of nulls; the remaining affected columns are shown in the same chart.
+
+
+Finally, a key design decision must be made: the shape of the intervals. The definition of these intervals was carried out using only the distribution of the training set.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{train_scores_distribution.png}
+    \caption{Distribution of the variable \texttt{review\_scores\_rating} in the training set.}
+    \label{fig:train_scores_distribution}
+\end{figure}
+
+The cut points were selected seeking a compromise between the interpretation of the categories, the strongly asymmetric distribution of the target variable (figure~\ref{fig:train_scores_distribution}) and the need to avoid classes with an excessively small support. The option of creating additional unit-width intervals besides "(99,100]", such as (79,80], was discarded given the concentration of values, since it was verified that the model does not have enough information to differentiate them properly.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{train_class_distribution.png}
+    \caption{Distribution of observations by quality band in the training set.}
+    \label{fig:train_class_distribution}
+\end{figure}
+
+Figure~\ref{fig:train_class_distribution} shows the resulting support per band after applying these cuts to the training set.
+
+\section{Project context and requirements}
+
+\subsection{Business assumptions and assumed requirements}
+The project is framed as a fictional commission to a short-term rental company. There were no real interviews with the organisation; instead, the following assumptions were set, which shaped the design:
+
+\begin{itemize}
+    \item The business objective is to identify variables associated with high ratings and to guide possible host or operational actions (not to predict price or booking volume).
+    \item Partial rating scores (cleanliness, location, etc.) must not be used as predictors, because they would not be available at the moment of decision and would constitute \emph{leakage}.
+    \item The analysis is limited to Paris, to avoid mixing currencies, tourism contexts and heterogeneous local markets.
+    \item The client prefers recommendations that can be translated into business actions over a single, opaque continuous score.
+\end{itemize}
+
+After the model tuning phases on the rating variable, the client is contacted to communicate the results. Although high results are not achieved on metrics such as macro-F1, the decision is made to adopt the model because it is better than the naive baseline used up to then and it is able to create lines of action that had not been considered until that point.
+
+\subsection{Working hypotheses}
+The analysis is restricted to a single city, Paris. Paris is chosen first because it is the city with the largest sample among all those appearing in the dataset. Second, this premise is taken because the different currencies of each country, the socioeconomic and cultural differences not only at national but also at local level, and the different tourism configurations by location, motivate the researcher to select only one city for the analysis. Otherwise, the conclusions could become much more intricate and difficult to interpret, and may not even be comparable, given the inclusion of data from different municipalities.
+
+\subsection{Project constraints}
+The first constraint is computational. The search budget was set at two \texttt{RandomizedSearchCV} runs (regression and nominal), each with 3 folds and \texttt{N\_SEARCH\_ITER=40}; the final refit uses \emph{early stopping} with 50 rounds on validation. The Frank--Hall model trains 4 binary classifiers, performing CV to find the best hyperparameters for each of them. This budget limits the space explored: better configurations might exist with more iterations or more folds, but they were not evaluated in this work.
+
+The second constraint concerns the interpretation of the commission. It is assumed that higher satisfaction implies a larger number of bookings. This relationship is not demonstrated in the project data and is taken only as a starting hypothesis to give meaning to the company's request.
+
+\section{Analysis methodology}
+The three formulations (regression, nominal classification and ordinal classification) share the same training--validation--test split. The hyperparameter search is carried out on the training set; the validation set is reserved for \emph{early stopping}, temperature calibration and threshold tuning, and the test set is evaluated only once with those decisions already fixed.
+
+In general, the complete analysis and execution workflow of the project is as follows:
+\begin{enumerate}
+    \item Problem definition.
+    \item Variable selection and cleaning.
+    \item \emph{Feature engineering}.
+    \item \emph{Train-validation-test} split.
+    \item Definition of \emph{bins}.
+    \item Hyperparameter optimisation.
+    \item Training of the three formulations.
+    \item Calibration.
+    \item Threshold optimisation.
+    \item Final evaluation.
+    \item SHAP interpretation.
+\end{enumerate}
+
+
+\section{Modelling and technologies used}
+
+\subsection{Discussion of evaluation metrics}
+This point is not straightforward because, although the variable clearly has a natural order among the defined categories, it also has a markedly asymmetric distribution. This makes the optimisation problem much more complicated depending on the metric. On the one hand, the most common practice would be to use the QWK coefficient \parencite{cohen1968weighted}, which penalises predictions that are further from their true category; however, this coefficient does not guarantee a balanced treatment of predictive performance across classes. On the other hand, macro-F1 \parencite{sokolova2009systematic} does not penalise more heavily predictions that are further from the true category than others that are off by less, but it is a measure robust to asymmetric distributions, seeking the highest possible recall and precision in each category. For this last reason, it is decided to take macro-F1 as the reference metric for model quality over QWK. The formal definitions of the metrics used are given in appendix~\ref{app:evaluation_metrics}.
+
+\subsection{Modelling techniques}
+For modelling this scenario, three models are prepared that must share the same test sample so that a fair comparison of their performance can be made. Before setting up the models for the three ways of studying the target variable, the split into training, validation and test sets is performed. A single split is made, but three triplets of samples are actually worked with, since the ordinal and nominal models require an extra step: the creation of the intervals and the labelling of the target variable. The three formulations share the same features, with numerical missing values left unfilled and associated missingness indicators.
+
+Once the data are prepared, two baseline models are created as a reference, which will be used to determine how much better the new models proposed in the three research lines perform. The first baseline is a regression that constantly predicts the median of the sample data; the second is a categorical model that always predicts the modal class.
+
+The first model is a regression, with the search for the best parameters through cross-validation, a technique that is repeated in the three models and therefore will not be mentioned again. It is an XGBoost regressor \parencite{chen2016xgboost} that ultimately produces the lowest MAE among all models. The second model is an XGBoost classifier, trained with balanced weights and \emph{early stopping}. The third is a Frank--Hall model for ordinal classification \parencite{frank2001frankhall}; in this case the search for the best hyperparameters is made for each of the binary classifiers that make up the model, that is, for $P(Y>\alpha), \alpha \in \{0,1,2,3\}$.
+
+Another additional step also comes into play at this point, which can improve the generalisation capacity of the model and make it more effective from the macro-F1 point of view: determining thresholds for selecting one category or another. While in binary classification problems this is relatively simple using the ROC curve \parencite{fawcett2006roc}, in multiclass problems it is not so straightforward. Methods exist for finding these thresholds based on suboptimal algorithms (given the computational complexity of the calculations), and in this project a grid search over the validation set has been chosen. Before the grid search, the probabilities are modified with \emph{temperature scaling} \parencite{guo2017calibration}.
+
+After applying \emph{temperature scaling}, the thresholds are optimised through an iterative coordinate-ascent procedure (figure~\ref{fig:schema_threshold_computation}). At each step the threshold of one class is optimised while keeping those of the others fixed. Once all classes have been visited, the process starts again and ends when a full iteration produces no improvement in the validation macro-F1.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{ascend_algorithym_thr.png}
+    \caption{Algorithm for computing the thresholds}
+    \label{fig:schema_threshold_computation}
+\end{figure}
+
+The rule for selecting one category over another is given by the following rule.
+
+Each eligible class satisfies $P_T(k)\ge t_k$. To compare classes with different thresholds, the normalised excess is used:
+
+\[
+s_k = \frac{P_T(k)-t_k}{1-t_k}
+\]
+
+\[
+\hat{c} =
+\begin{cases}
+\operatorname*{arg\,max}_{k:\,P_T(k)\ge t_k} s_k & \text{if some class is eligible} \\
+\operatorname*{arg\,max}_{k} P_T(k) & \text{if no class exceeds its threshold}
+\end{cases}
+\]
+
+\subsection{Selected hyperparameters and calibration}
+The hyperparameter search was carried out with two \texttt{RandomizedSearchCV} runs (regression and nominal), 3 folds and \texttt{N\_SEARCH\_ITER=40} on the training set. The refit uses \emph{early stopping} with 50 rounds on validation. The Frank--Hall model optimises each binary classifier $P(Y>k)$ separately; the selected values appear in table~\ref{tab:best_params_frank_hall}. The temperature $T$ and thresholds $t_k$ are chosen exclusively with validation and frozen before evaluating the test set (tables~\ref{tab:best_params_reg_nom} and~\ref{tab:temperature_thresholds}).
+
+\begin{table}[H]
+    \centering
+    \caption{Selected hyperparameters for regression and nominal classification}
+    \label{tab:best_params_reg_nom}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Hyperparameter} & \textbf{Regression} & \textbf{Nominal} \\
+        \midrule
+        \texttt{max\_depth} & 8 & 5 \\
+        \texttt{learning\_rate} & 0.05 & 0.08 \\
+        \texttt{min\_child\_weight} & 10 & 5 \\
+        \texttt{subsample} & 0.7 & 0.8 \\
+        \texttt{colsample\_bytree} & 0.7 & 0.8 \\
+        \texttt{reg\_lambda} & 15 & 5 \\
+        \texttt{reg\_alpha} & 1 & 0 \\
+        \texttt{gamma} & 0 & 0 \\
+        \texttt{best\_iteration} (\emph{early stopping}) & 94 & 633 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Selected hyperparameters for Frank--Hall, per binary threshold $P(Y>k)$}
+    \label{tab:best_params_frank_hall}
+    \begin{tabular}{lrrrrr}
+        \toprule
+        $k$ & \texttt{max\_depth} & \texttt{learning\_rate} & \texttt{n\_estimators} & \texttt{subsample} & \texttt{colsample\_bytree} \\
+        \midrule
+        0 & 7 & 0.1 & 400 & 0.8 & 1.0 \\
+        1 & 7 & 0.1 & 400 & 0.8 & 0.8 \\
+        2 & 3 & 0.1 & 400 & 0.8 & 1.0 \\
+        3 & 7 & 0.1 & 400 & 0.8 & 0.8 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Calibration by \emph{temperature scaling} and thresholds $t_k$ (validation)}
+    \label{tab:temperature_thresholds}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llrrl}
+        \toprule
+        \textbf{Model} & $T$ & NLL val. & macro-F1 val. & $t_k$ \\
+        \midrule
+        Nominal & 1.21 & 1.3761 & 0.3607 & $[0.36;\,0.20;\,0.10;\,0.11;\,0.13]$ \\
+        Frank--Hall & 10.00 & 1.7811 & 0.3275 & $[0.14;\,0.11;\,0.10;\,0.10;\,0.12]$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\subsection{Technologies and tools}
+Python was used as the programming language for this project. In addition, all development was carried out in the Cursor environment, with version control through a GitHub repository linked locally. ChatGPT was mainly used as a programming aid, under the researcher's supervision. ChatGPT is a support for development, and everything has been subject to corrections, modifications and even rejections by the researcher. The reports of this work were written in \LaTeX{} using TeXworks, and then rendered to PDF.
+
+\chapter{Main Results Supported by the Data}
+
+To avoid confusion between the language of the report and the identifiers in the notebook, table~\ref{tab:model_glossary} summarises the correspondence between the name used in the text, the name in the code and what each model implements.
+
+\begin{table}[H]
+    \centering
+    \caption{Correspondence between report names, code identifiers and implemented formulation}
+    \label{tab:model_glossary}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Name in the report} & \textbf{Identifier in the code} & \textbf{What it implements} \\
+        \midrule
+        Regression baseline (median) & \texttt{dummy\_median\_reg} & Always predicts the training median \\
+        Classification baseline (mode) & \texttt{dummy\_most\_frequent\_clf} & Always predicts the training modal class \\
+        XGBoost regression & \texttt{xgb\_regression} & XGBoost on the 0--100 score; bands with the same cuts \\
+        Nominal classification & \texttt{xgb\_nominal} & Multiclass XGBoost; argmax decision \\
+        Nominal + thresholds (chosen model) & \texttt{xgb\_nominal\_thr} & Same nominal + \emph{temperature scaling} + thresholds $t_k$ \\
+        Frank--Hall ordinal classification & \texttt{frank\_hall\_xgb} & $K-1$ binary XGBoost models $P(Y>k)$; argmax decision \\
+        Frank--Hall ordinal + thresholds & \texttt{frank\_hall\_xgb\_thr} & Same ordinal + \emph{temperature scaling} + thresholds $t_k$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+\noindent The suffix \texttt{\_thr} does not imply new training: it only changes the calibration and the decision rule on the same fitted model.
+
+The versions of the nominal model that use the new class thresholds (\texttt{xgb\_nominal\_thr} in table~\ref{tab:model_glossary}) obtain better performance than their counterpart that takes by default the category with maximum probability (table~\ref{tab:model_comparison}).
+
+\begin{table}[H]
+    \centering
+    \caption{Performance comparison of the models}
+    \label{tab:model_comparison}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrrrr}
+        \toprule
+        \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{$R^2$} & \textbf{QWK} & \textbf{Macro-F1} & \textbf{Class MAE} & \textbf{Accuracy} \\
+        \midrule
+        dummy\_median\_reg        & 5.6349 & 9.4248  & -0.0455 & 0.0000 & 0.0909 & 0.9532 & 0.2941 \\
+        dummy\_most\_frequent\_clf & 5.7768 & 9.9715  & -0.1703 & 0.0000 & 0.0909 & 0.9532 & 0.2941 \\
+        xgb\_regression           & 5.2429 & 8.6187  &  0.1257 & 0.2739 & 0.2445 & 0.8458 & 0.3680 \\
+        xgb\_nominal              & 7.4056 & 12.2696 & -0.7719 & 0.2832 & 0.3472 & 1.0108 & 0.3911 \\
+        xgb\_nominal\_thr         & 6.0708 & 10.3910 & -0.2709 & 0.2894 & 0.3521 & 0.9236 & 0.4078 \\
+        frank\_hall\_xgb          & 8.2896 & 13.3774 & -1.1063 & 0.2489 & 0.2822 & 1.1846 & 0.3435 \\
+        frank\_hall\_xgb\_thr     & 6.9226 & 11.1917 & -0.4743 & 0.2402 & 0.3174 & 1.0701 & 0.3720 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+Several interesting behaviours appear in the model comparison. First, although the regression model obtains a better MAE, it has a worse macro-F1 than the nominal model; that is, although on average the regression model's predictions are closer to reality, the nominal model discriminates better between categories according to macro-F1. Even so, the class MAE of the regression model is better than that of the nominal model. It seems clear that the regression model tends to concentrate its predictions around the modal class, because on average this way it can better minimise the total error it makes. The nominal model has learned much better to distinguish the categories, as macro-F1 shows. It is therefore also an interesting conclusion that, depending on how the problem is defined, either the regression model or the nominal model will be chosen, since no model is best across all the metrics among those studied.
+
+One conclusion deserves special attention: the performance gain produced by introducing \emph{temperature scaling} and thresholds. In the nominal model the MAE drops by about 1.3 points (from 7.4056 to 6.0708), macro-F1 improves slightly (from 0.3472 to 0.3521), as do the class MAE and accuracy; the $R^2$ goes from $-0.7719$ to $-0.2709$. A similar pattern is observed in the ordinal model: the MAE falls from 8.2896 to 6.9226, macro-F1 rises from 0.2822 to 0.3174, and $R^2$ improves from $-1.1063$ to $-0.4743$, with improvements in the other error metrics. The introduction of \emph{temperature scaling} and thresholds therefore has a relevant impact on the quality of the results.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.1\textwidth]{confusion_matrix.png}
+    \caption{Confusion matrices}
+    \label{fig:confusion_matrix}
+\end{figure}
+
+Note in figure~\ref{fig:confusion_matrix} that the regression model practically makes no predictions in the first interval, accumulating barely nine predictions over the whole test set. The bulk of its predictions are concentrated in the intervals $(89,94]$ and $(94,99]$. The nominal model shows acceptable performance, which improves especially for the third interval with the introduction of \emph{temperature scaling} and thresholds.
+
+The initial configuration of the ordinal model is surprising: it concentrates a large part of its predictions in the last category and barely predicts the central interval. After \emph{temperature scaling} and thresholds this behaviour is slightly corrected, with predictions in the central interval and fewer predictions in the last interval, although at the cost of 200 correct hits in category 100. It can be stated with full confidence that the first category is the hardest to predict, a constant across all models. This is likely due to the small sample in this interval, which results from the asymmetry of the target variable's distribution (figures~\ref{fig:train_scores_distribution} and~\ref{fig:train_class_distribution}).
+
+The following charts show the comparison of performance across the models studied:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{model_mae_class_mae.png}
+    \caption{Comparison of MAE and class MAE across models.}
+    \label{fig:mae_class_mae}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{model_macro_f1.png}
+    \caption{Comparison of macro-F1 across models.}
+    \label{fig:macro_f1_comparison}
+\end{figure}
+
+This illustrates how important the problem definition is, since the model finally selected changes depending on the criterion applied. If the goal is to find the model that makes the smallest distance errors, the regression model is appropriate, since it minimises the MAE. However, if what is sought is a model able to classify each category well, then the nominal model with thresholds is the one we would choose according to the macro-F1 and even QWK results.
+
+\section{Description of the solution and error analysis}
+Recall that the nominal model consists of a classification XGBoost with hyperparameters selected via CV, to which temperature scaling and threshold adjustment are applied as defined in a previous section (refer to how the thresholds are defined). Although the predictive performance is moderate, the model outperforms the baselines considered and allows the analysis of relevant association patterns between the explanatory variables and the predictions. In fact, the categories in which the nominal model with thresholds performs best are precisely those modelling the best ratings: they show F1 values close to 0.5 and are, moreover, the ones with the largest support (table~\ref{tab:classification_report} and figures~\ref{fig:mae_class_mae} and~\ref{fig:macro_f1_comparison}). Higher recall is also observed in the categories with high ratings.
+
+\begin{table}[H]
+    \centering
+    \caption{Classification report by quality interval}
+    \label{tab:classification_report}
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Support} \\
+        \midrule
+        {$[0, 79]$}   & 0.17 & 0.14 & 0.15 & 180  \\
+        {$(79, 89]$}  & 0.34 & 0.26 & 0.30 & 828  \\
+        {$(89, 94]$}  & 0.31 & 0.39 & 0.34 & 1140 \\
+        {$(94, 99]$}  & 0.55 & 0.52 & 0.54 & 1413 \\
+        {$(99, 100]$} & 0.42 & 0.43 & 0.43 & 1243 \\
+        \midrule
+        \textbf{Accuracy}       & --   & --   & 0.41 & 4804 \\
+        \textbf{Macro avg}      & 0.36 & 0.35 & 0.35 & 4804 \\
+        \textbf{Weighted avg}   & 0.41 & 0.41 & 0.41 & 4804 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+SHAP-derived interpretations \parencite{lundberg2017shap} must be understood as explanations of the model's behaviour and not as causal relationships. Below, the nominal model is interpreted from figures~\ref{fig:shap_nominal_categories_1},~\ref{fig:shap_nominal_categories_2} and~\ref{fig:shap_neighbourhood_by_category}:
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{shap_category_nom_0.png}
+        \caption{$[0, 79]$}
+        \label{fig:shap_nom_0}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{shap_category_nom_1.png}
+        \caption{$(79, 89]$}
+        \label{fig:shap_nom_1}
+    \end{subfigure}
+
+    \vspace{0.4cm}
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{shap_category_nom_2.png}
+        \caption{$(89, 94]$}
+        \label{fig:shap_nom_2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{shap_category_nom_3.png}
+        \caption{$(94, 99]$}
+        \label{fig:shap_nom_3}
+    \end{subfigure}
+
+    \caption{Distribution of SHAP values per nominal quality category.}
+    \label{fig:shap_nominal_categories_1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{shap_category_nom_4.png}
+        \caption{$(99, 100]$}
+        \label{fig:shap_nom_4}
+    \end{subfigure}
+
+    \caption{Distribution of SHAP values for the highest nominal quality category.}
+    \label{fig:shap_nominal_categories_2}
+\end{figure}
+
+In the beeswarm plots, the categorical variable \texttt{neighbourhood} appears aggregated (grey points) and does not allow reading the effect of each neighbourhood. Figure~\ref{fig:shap_neighbourhood_by_category} complements this analysis: it shows the mean SHAP value of \texttt{neighbourhood} per neighbourhood and per quality band, computed on the same nominal booster that underpins \texttt{xgb\_nominal\_thr}. Positive values push towards the corresponding band; negative values push away from it.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{shap_neighbourhood_by_category.png}
+    \caption{Mean SHAP of \texttt{neighbourhood} per neighbourhood and quality band (nominal model).}
+    \label{fig:shap_neighbourhood_by_category}
+\end{figure}
+
+Given the relevance of this variable, it is clarified that a \textit{Superhost} is an Airbnb host who meets the following requirements \parencite{stayfiSuperhost}:
+
+\begin{itemize}
+    \item \textbf{Experience:} having received at least 10 trips during the last year, or 3 long-term stays adding up to at least 100 nights.
+
+    \item \textbf{Rating:} maintaining an overall guest review rating of 4.8 or higher.
+
+    \item \textbf{Response rate:} responding to 90\% of new guest messages within a maximum of 24 hours.
+
+    \item \textbf{Cancellation rate:} maintaining a cancellation rate below 1\%, except in valid emergency cases.
+\end{itemize}
+
+When interpreting the first two categories, it should be remembered that the superhost condition tends to reduce the probability of belonging to low rating bands. In category zero, listings whose host is not a superhost, with little experience and many rental properties, are more likely to fall into this band. It is also seen that each lost amenity increases the probability of being in this class, for example not having hot water, not having an outdoor area or not having parking. Figure~\ref{fig:shap_neighbourhood_by_category} shows that this category reduces the probability of belonging to the neighbourhoods of Hotel-de-Ville, Palais-Bourbon and Opéra. These are central neighbourhoods close to tourist areas and monuments such as the Eiffel Tower, which would explain why they are less associated with low ratings. In category one, the records with the greatest weight are those with a host who is not a superhost, low price, large capacity, and a discriminating effect by neighbourhood (figure~\ref{fig:shap_neighbourhood_by_category}); particularly notable is the effect of the Élysée neighbourhood, which increases the probability of this category. It is surprising that in this quality band the maximum and minimum number of nights is a variable that discriminates well; however, it is difficult to draw conclusions since no clear pattern emerges. The model finds that category two is mainly influenced by the variables \texttt{host\_experience}, \texttt{has\_hot\_water}, \texttt{host\_total\_listings\_count} and \texttt{neighbourhood}.
+
+Next, the categories of greatest interest for the project objectives are analysed. Category three values very positively being a superhost, having few rentals, a high price and a host with a lot of experience. For a perfect score, price is the greatest discriminant (higher prices are associated with better ratings); a smaller capacity, few rentals, allowing a long stay and, curiously, a null value for \texttt{host\_acceptance\_rate} also increase the probability. The information obtained from the SHAP values also motivates the recommendations presented later. Amenities and services are also valued in properties with high ratings, since having security, parking or laundry increases the probability of being in these quality bands.
+
+Now consider the errors made by the regression model (figure~\ref{fig:regression_residues}).
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{regression_residuals.png}
+    \caption{Regression error}
+    \label{fig:regression_residues}
+\end{figure}
+
+A good fit is seen in the range $[85,95]$, with errors at 100 standing out in particular, and at ratings below 80, where the error is much more pronounced. It is clear that the model has focused its attention where most of the sample values are concentrated.
+
+Figure~\ref{fig:nom_and_ord_residues} summarises the error distribution in the nominal and ordinal models.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{nominal_vs_frank_hall_boxplot_grouped.png}
+    \caption{Error in nominal and ordinal models}
+    \label{fig:nom_and_ord_residues}
+\end{figure}
+
+This chart shows how the true values are distributed across the categories predicted by the models. The first category shows a very low hit rate, since the box of both models lies above 79, the upper limit of the first interval. In the second predicted class, the distribution of the nominal model is more consistent with the second class interval; even so, the median of both models falls in the interval of the next category. The third class contains the median of the nominal model's predictions, which shows an improvement over the ordinal one. In the penultimate category both distributions are very good, remaining within the true interval. In the last category the nominal model's distribution is again more precise, since Frank--Hall has its Q1 somewhat further advanced than the nominal one, and its median moves further away from 100.
+
+\chapter{Model Description}
+The model with the best performance among all those studied according to the reference metric (macro-F1) is described below: \texttt{xgb\_nominal\_thr}. The structure of the associated code is detailed in appendix~\ref{app:code_structure}.
+
+\begin{itemize}
+	\item Basic methodology: prediction of the rating band of a property from variables observable before or when the listing is published. Training uses known labels, and generalisation capacity is measured only once on the test set.
+	\item Model: multiclass classification XGBoost + \emph{temperature scaling} + decision thresholds per class (\texttt{xgb\_nominal\_thr}).
+	\item Target variable: band of \texttt{review\_scores\_rating} (five intervals defined in training).
+	\item Classifier hyperparameters (table~\ref{tab:best_params_reg_nom}): \texttt{max\_depth=5}, \texttt{learning\_rate=0.08}, \texttt{min\_child\_weight=5}, \texttt{subsample=0.8}, \texttt{colsample\_bytree=0.8}, \texttt{reg\_lambda=5}, \texttt{reg\_alpha=0}, \texttt{gamma=0}; \emph{early stopping} with \texttt{best\_iteration=633}.
+	\item Validation calibration (table~\ref{tab:temperature_thresholds}): temperature $T=1.21$ (NLL $=1.3761$); thresholds $t_k=[0.36;\,0.20;\,0.10;\,0.11;\,0.13]$ (validation macro-F1 $=0.3607$).
+	\item Test performance (table~\ref{tab:model_comparison}): macro-F1 0.3521; accuracy 0.4078; MAE 6.0708; QWK 0.2894. Compared with the modal baseline (macro-F1 0.0909; accuracy 0.2941) the gain is clear, although the absolute level remains moderate.
+	\item Inputs: host and listing variables, derived binary amenities and missingness indicators; partial rating scores are excluded to avoid \emph{leakage}.
+	\item Intended use: offline diagnosis and prioritisation of listings (e.g. reviewing listings in low bands or simulating profiles). It is not proposed as causal scoring in production nor as a prediction of bookings.
+	\item Limitation: macro-F1 $\approx 0.35$ is not sufficient to automate critical decisions; the model performs better in the high bands, which hold more support (table~\ref{tab:classification_report}).
+	\item Scope of application:
+		\begin{itemize}
+			\item 107,000 listings currently registered in Paris on the Airbnb portal \parencite{airbnbParisStays}.
+			\item The methodology could be applied to other municipalities through retraining and local validation.
+		\end{itemize}
+	\item Sample: (training, validation, test) = $(38428,\,4804,\,4804)$.
+\end{itemize}
+
+
+\chapter{Recommendations and Next Steps}
+
+\section{Modelling improvements}
+\begin{itemize}
+    \item As the next technical step, a two-stage model is proposed. Given the concentration of ratings at $100$, first the binary variable ``has a score of 100'' would be modelled and, second, a classifier over the remaining bands:
+\[
+P(Y=100),\qquad P(Y\mid Y\neq 100).
+\]
+    \item Build an evaluation metric that combines QWK and macro-F1,
+\[
+S =
+\alpha \cdot \mathrm{QWK}
++
+(1-\alpha)\cdot F1_{\mathrm{macro}},
+\]
+to balance the penalty for ordinal distance with balanced performance across classes.
+\end{itemize}
+
+\section{Indicative operational recommendations}
+The following suggestions are derived from the SHAP interpretation of the nominal model. They should be read as associations found by the model, not as causal effects. They are hypotheses for a pilot, ideally conditioned by neighbourhood and type of accommodation.
+
+\begin{itemize}
+\item Price: in the model, higher prices are associated with better rating bands; this should be checked against demand elasticity before raising prices across the board.
+\item Capacity: a greater number of guests is associated with lower ratings; an operational hypothesis is to prioritise listings with reduced capacity (e.g.\ up to two guests) in controlled tests. In this way, under an A/B testing method, the model's hypothesis can be corroborated and the rentals can begin to be restructured on this basis.
+\item Long stays: allowing long-term stays appears with a relevant impact in SHAP for the high bands. The implementation may be accompanied by a monitoring process, obtaining labelled data that allow the analysis to continue and to be adopted as a business action for other properties.
+\item \emph{Superhost}: the superhost condition is associated with a higher probability of better ratings in the model; reaching and maintaining this status could be decisive.
+\end{itemize}
+
+\appendix
+\chapter{Appendix: Evaluation Metrics}
+\label{app:evaluation_metrics}
+
+This appendix collects the main metrics used to evaluate
+the different formulations of the problem.
+
+Let $n$ be the number of observations in the test set, $y_i$ the
+true value of the target variable on the $0$--$100$ scale, and $\hat{y}_i$ its
+prediction. For the categorical formulations, let
+$c_i,\hat{c}_i \in \{0,\ldots,K-1\}$ be the true and predicted class indices,
+respectively, with $K=5$.
+
+
+\section{Metrics on the original 0--100 scale}
+
+\subsection{Mean Absolute Error (MAE)}
+
+The mean absolute error measures the average absolute distance between
+true values and predictions:
+
+\begin{equation}
+    \mathrm{MAE}
+    =
+    \frac{1}{n}
+    \sum_{i=1}^{n}
+    \left|y_i-\hat{y}_i\right|.
+\end{equation}
+
+Lower values indicate greater proximity between predictions and
+true values.
+
+\subsection{Root Mean Squared Error (RMSE)}
+
+The RMSE penalises large errors to a greater extent due to the
+quadratic term:
+
+\begin{equation}
+    \mathrm{RMSE}
+    =
+    \sqrt{
+        \frac{1}{n}
+        \sum_{i=1}^{n}
+        \left(y_i-\hat{y}_i\right)^2
+    }.
+\end{equation}
+
+As with the MAE, lower values indicate a better fit.
+
+\subsection{Coefficient of determination ($R^2$)}
+
+The coefficient of determination compares the model's error with the error
+obtained by using the mean of the target variable as predictor:
+
+\begin{equation}
+    R^2
+    =
+    1 -
+    \frac{
+        \sum_{i=1}^{n}
+        (y_i-\hat{y}_i)^2
+    }{
+        \sum_{i=1}^{n}
+        (y_i-\bar{y})^2
+    },
+\end{equation}
+
+where
+
+\begin{equation}
+    \bar{y}
+    =
+    \frac{1}{n}
+    \sum_{i=1}^{n} y_i.
+\end{equation}
+
+A value close to 1 indicates a good fit. The value can be negative
+when the model's error exceeds that obtained by predicting the mean of the
+target variable.
+
+\section{Classification metrics}
+
+\subsection{Accuracy}
+
+Accuracy represents the proportion of correctly classified observations:
+
+\begin{equation}
+    \mathrm{Accuracy}
+    =
+    \frac{1}{n}
+    \sum_{i=1}^{n}
+    \mathbf{1}
+    \left[c_i=\hat{c}_i\right],
+\end{equation}
+
+where $\mathbf{1}[\cdot]$ is the indicator function.
+
+\subsection{Precision, recall and F1 per class}
+
+For each class $k$, precision and recall are defined as:
+
+\begin{equation}
+    P_k
+    =
+    \frac{
+        \mathrm{TP}_k
+    }{
+        \mathrm{TP}_k+\mathrm{FP}_k
+    },
+\end{equation}
+
+\begin{equation}
+    R_k
+    =
+    \frac{
+        \mathrm{TP}_k
+    }{
+        \mathrm{TP}_k+\mathrm{FN}_k
+    },
+\end{equation}
+
+where $\mathrm{TP}_k$, $\mathrm{FP}_k$ and $\mathrm{FN}_k$ represent,
+respectively, the true positives, false positives and false negatives
+for class $k$.
+
+The F1 of each class is computed as the harmonic mean of precision and recall:
+
+\begin{equation}
+    F1_k
+    =
+    \frac{
+        2P_kR_k
+    }{
+        P_k+R_k
+    }.
+\end{equation}
+
+\subsection{Macro-F1}
+
+Macro-F1 \parencite{sokolova2009systematic} gives the same weight to all classes, regardless of
+their frequency:
+
+\begin{equation}
+    \mathrm{Macro\text{-}F1}
+    =
+    \frac{1}{K}
+    \sum_{k=0}^{K-1}
+    F1_k.
+\end{equation}
+
+This metric is especially useful when there is class imbalance,
+since it prevents performance on the majority classes from
+dominating the overall evaluation.
+
+\subsection{Class MAE}
+
+The class MAE incorporates the ordinal distance between categories and is
+defined as:
+
+\begin{equation}
+    \mathrm{Class\text{-}MAE}
+    =
+    \frac{1}{n}
+    \sum_{i=1}^{n}
+    \left|c_i-\hat{c}_i\right|.
+\end{equation}
+
+Unlike accuracy, this metric penalises to a greater extent a prediction
+located several categories away from the true class.
+
+\subsection{Quadratic Weighted Kappa (QWK)}
+
+The quadratic weighted kappa \parencite{cohen1968weighted} takes into account the degree of disagreement between
+the true and the predicted category.
+
+Let $O_{ij}$ be the observed proportion of cases whose true class is $i$
+and whose prediction is $j$, and let $E_{ij}$ be the proportion expected under independence.
+
+The quadratic weights are defined as:
+
+\begin{equation}
+    w_{ij}
+    =
+    \frac{(i-j)^2}{(K-1)^2}.
+\end{equation}
+
+The QWK metric is computed as:
+
+\begin{equation}
+    \kappa_w
+    =
+    1 -
+    \frac{
+        \sum_{i,j}
+        w_{ij}O_{ij}
+    }{
+        \sum_{i,j}
+        w_{ij}E_{ij}
+    }.
+\end{equation}
+
+Errors between distant classes therefore receive a greater penalty than
+errors between adjacent categories.
+
+\subsection{Confusion matrix}
+
+The confusion matrix makes it possible to study in detail the distribution
+of errors between classes. Each element of the matrix is defined as:
+
+\begin{equation}
+    C_{ij}
+    =
+    \#\{
+        c = i,\,
+        \hat{c} = j
+    \}.
+\end{equation}
+
+Rows represent the true classes and columns the predicted classes.
+
+\section{Measures used during calibration}
+
+The following measures are not used as final metrics on the test set,
+but to tune the calibration process using exclusively the validation set.
+
+\subsection{Negative Log-Likelihood (NLL)}
+
+The temperature parameter $T$ is selected by minimising the
+\emph{Negative Log-Likelihood} on the validation set \parencite{guo2017calibration}:
+
+\begin{equation}
+    \mathrm{NLL}
+    =
+    -
+    \frac{1}{n_{\mathrm{val}}}
+    \sum_i
+    \log P_T(c_i),
+\end{equation}
+
+where $P_T(c_i)$ represents the calibrated probability assigned to the
+correct class.
+
+Temperature scaling modifies the probabilities according to:
+
+\begin{equation}
+    P_T(k)
+    \propto
+    P(k)^{1/T}.
+\end{equation}
+
+Once $T$ has been selected using validation, this value is kept
+fixed during the final evaluation on the test set.
+
+\chapter{Appendix: Code Structure}
+\label{app:code_structure}
+
+The project code is delivered together with this report. The experiment is orchestrated in the notebook \texttt{notebooks/01\_airbnb\_ratings.ipynb}; the reusable logic is concentrated in the \texttt{src/airbnb\_ratings/} package. The artifacts (figures, CV parameters, etc.) are saved in \texttt{reports/figures/} (figures) and \texttt{reports/cv\_best\_params.json} (CV parameters).
+
+\begin{verbatim}
+airbnb-ratings/
+|-- notebooks/
+|   `-- 01_airbnb_ratings.ipynb
+|-- src/airbnb_ratings/
+|   |-- preprocessing.py
+|   |-- modeling.py
+|   |-- evaluation.py
+|   `-- graphs.py
+|-- data/raw/            (listings.csv, reviews.csv)
+`-- reports/
+    |-- figures/
+    |-- cv_best_params.json
+    `-- memoria/
+\end{verbatim}
+
+\section{\texttt{src/airbnb\_ratings/preprocessing.py}}
+Data preparation and feature engineering module:
+\begin{itemize}
+    \item \texttt{split\_dataset}: train / validation / test split.
+    \item \texttt{extract\_host\_country}, \texttt{get\_country}, \texttt{normalize\_text}: country from \texttt{host\_location}.
+    \item \texttt{amenities\_to\_list}, \texttt{amenities\_to\_binary}, \texttt{categorize\_amenity}: JSON amenities $\rightarrow$ binary variables.
+    \item \texttt{LEAKAGE\_SCORE\_COLS}: partial rating scores excluded from the model.
+    \item \texttt{add\_missing\_indicators}: \texttt{\{col\}\_missing} indicators.
+    \item \texttt{impute\_numeric\_from\_train}: median imputation from train (available in the module; the final notebook workflow does not apply it to numeric variables, which are left as \texttt{NaN} for XGBoost).
+    \item \texttt{log\_n}: auxiliary logging of sample sizes.
+\end{itemize}
+
+\section{\texttt{src/airbnb\_ratings/modeling.py}}
+Estimator module:
+\begin{itemize}
+    \item \texttt{make\_regressor}, \texttt{make\_classifier}: XGBoost factories.
+    \item \texttt{fit\_xgb\_early\_stopping}: training with \emph{early stopping} on validation.
+    \item \texttt{balanced\_sample\_weight}: balanced weights for classification.
+    \item \texttt{FrankHallOrdinal}: ordinal classification using $K-1$ binary models $P(Y>k)$ and reconstruction of probabilities.
+    \item \texttt{design\_matrix\_for\_ordered}, \texttt{fit\_ordered\_logit}, \texttt{predict\_ordered\_logit}: ordinal logit (\texttt{statsmodels}; exploratory route).
+\end{itemize}
+
+\section{\texttt{src/airbnb\_ratings/evaluation.py}}
+Module for metrics, calibration and thresholds:
+\begin{itemize}
+    \item \texttt{QUALITY\_BIN\_EDGES}, \texttt{QUALITY\_LABELS}, \texttt{bin\_scores}: definition of quality bands.
+    \item \texttt{encode\_classes}, \texttt{train\_class\_score\_means}, \texttt{class\_index\_to\_score}: class $\leftrightarrow$ score mapping (training means).
+    \item \texttt{evaluate\_all}, \texttt{comparison\_table}, \texttt{confusion}: shared evaluation protocol.
+    \item \texttt{apply\_temperature}, \texttt{tune\_temperature}: \emph{temperature scaling} (NLL on validation).
+    \item \texttt{tune\_confidence\_threshold}, \texttt{predict\_confidence\_threshold}: thresholds $t_k$ (macro-F1 on validation).
+    \item \texttt{quality\_error\_breakdown}, \texttt{quality\_error\_summary}: error analysis per band.
+\end{itemize}
+
+\section{\texttt{src/airbnb\_ratings/graphs.py}}
+Visualisation module: \texttt{save\_plot} (saving to \texttt{reports/figures/}), maps (\texttt{circles\_values\_map}, \texttt{circle\_one\_color\_map}) and distributions (\texttt{boxen\_plot\_by\_category}, \texttt{violin\_plot}).
+
+\section{\texttt{notebooks/01\_airbnb\_ratings.ipynb}}
+Experiment workflow, in this order:
+\begin{enumerate}
+    \item Imports, execution flags (\texttt{RUN\_CV}) and loading of \texttt{airbnb\_ratings}.
+    \item Exploratory data analysis (EDA).
+    \item Preprocessing: \emph{leakage}, \emph{feature engineering}, missingness indicators and typing.
+    \item Definition of target variable bins (same indices for the three formulations).
+    \item Shared evaluation protocol.
+    \item Baselines and search budget (\texttt{N\_SEARCH\_ITER}, \emph{early stopping}).
+    \item XGBoost regression.
+    \item Nominal XGBoost classification, with \emph{temperature scaling} and thresholds.
+    \item Ordinal Frank--Hall classification, with \emph{temperature scaling} and thresholds.
+    \item Comparison and diagnostics (table, confusion matrices, residuals, importances).
+    \item Error analysis per quality band and SHAP interpretation.
+\end{enumerate}
+
+\backmatter
+\printbibliography[heading=bibintoc, title={References}]
+\end{document}

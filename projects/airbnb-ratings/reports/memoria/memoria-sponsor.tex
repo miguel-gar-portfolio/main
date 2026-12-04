@@ -1,0 +1,362 @@
+%!TEX TS-program = pdflatex
+%!TEX encoding = utf8
+\documentclass[12pt, oneside]{book}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{float}
+\usepackage[english, spanish, es-noshorthands]{babel}
+%% FONTS: libertine+biolinum+stix
+\usepackage[mono=false]{libertine}
+\usepackage[notext]{stix}
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage[usenames]{color}
+\usepackage{wrapfig}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[export]{adjustbox}
+\usepackage{booktabs}
+\usepackage{inconsolata}
+\usepackage{subcaption}
+\usepackage{csquotes}
+\usepackage[style=apa,backend=biber]{biblatex}
+\addbibresource{referencias.bib}
+
+% =====================
+% = Datos importantes =
+% =====================
+\title{Memoria para el sponsor}
+\author{Miguel García Moreno}
+\date{\today}
+\newcommand{\tutores}[1]{\newcommand{\guardatutores}{#1}}
+\tutores{Prof. Antonio Beato Moreno}
+
+% ======================
+% = Páginas de títulos =
+% ======================
+\makeatletter
+\edef\maintitle{\@title}
+\renewcommand\maketitle{%
+  \begin{titlepage}
+      \vspace*{1.5cm}
+      \parskip=0pt
+      \Huge\bfseries
+      \begin{center}
+          \leavevmode\includegraphics[totalheight=6cm]{logo-us.png}\\[2cm]
+          \@title
+      \end{center}
+      \vspace{1cm}
+      \begin{center}
+          \@author
+      \end{center}
+  \end{titlepage}
+
+  \begin{titlepage}
+  \parindent=0pt
+  \begin{flushleft}
+  \vspace*{1.5mm}
+  \setlength\baselineskip{0pt}
+  \setlength\parskip{0mm}
+  \begin{center}
+      \leavevmode\includegraphics[totalheight=4.5cm]{logo-us.png}
+  \end{center}
+  \end{flushleft}
+  \vspace{1cm}
+  \bgroup
+  \Large \bfseries
+  \begin{center}
+  \@title
+  \end{center}
+  \egroup
+  \vspace*{.5cm}
+  \begin{center}
+  \@author
+  \end{center}
+  \vspace*{1.8cm}
+  \begin{flushright}
+  \begin{minipage}{8.45cm}
+      Memoria presentada como parte de los requisitos para la obtención del título de Máster en Ciencia de Datos y Big Data, VI edición, por el Centro de Formación Permanente de la Universidad de Sevilla.
+
+  \end{minipage}\par
+   \end{flushright}
+      \vspace*{\fill}
+   \end{titlepage}
+   \pagestyle{tfg}
+   \renewcommand{\chaptermark}[1]{\markright{\thechapter.\space ##1}}
+   \renewcommand{\sectionmark}[1]{}
+   \renewcommand{\subsectionmark}[1]{}\renewcommand{\subsubsectionmark}[1]{}
+  }
+\makeatother
+
+% ======================================
+% = Color de la Universidad de Sevilla =
+% ======================================
+\usepackage{tikz}
+\definecolor{USred}{cmyk}{0,1.00,0.65,0.34}
+
+% =========
+% = Otros =
+% =========
+\usepackage{tabularx}
+\usepackage{enumitem}
+\setlist{noitemsep}
+
+% ==========================
+% = Matemáticas y corolarios =
+% ==========================
+\usepackage{amsthm}
+\usepackage{thmtools}
+\newcommand{\marcador}{\vrule height 10pt depth 2pt width 2pt \hskip .5em\relax}
+\newcommand{\cabeceraespecial}{%
+    \color{USred}%
+    \normalfont\bfseries}
+\declaretheoremstyle[
+    spaceabove=\medskipamount,
+    spacebelow=\medskipamount,
+    headfont=\cabeceraespecial\marcador,
+    notefont=\cabeceraespecial,
+    notebraces={(}{)},
+    bodyfont=\normalfont\itshape,
+    postheadspace=1em,
+    numberwithin=chapter,
+    headindent=0pt,
+    headpunct={.}
+    ]{importante}
+\declaretheoremstyle[
+    spaceabove=\medskipamount,
+    spacebelow=\medskipamount,
+    headfont=\normalfont\itshape\color{USred},
+    notefont=\normalfont,
+    notebraces={(}{)},
+    bodyfont=\normalfont,
+    postheadspace=1em,
+    numberwithin=chapter,
+    headindent=0pt,
+    headpunct={.}
+    ]{normal}
+\declaretheoremstyle[
+    spaceabove=\medskipamount,
+    spacebelow=\medskipamount,
+    headfont=\normalfont\itshape\color{USred},
+    notefont=\normalfont,
+    notebraces={(}{)},
+    bodyfont=\normalfont,
+    postheadspace=1em,
+    headindent=0pt,
+    headpunct={.},
+    numbered=no,
+    qed=\color{USred}\marcador
+    ]{demostracion}
+
+\declaretheorem[name=Observaci\'on, style=normal]{remark}
+\declaretheorem[name=Corolario, style=normal]{corollary}
+\declaretheorem[name=Proposici\'on, style=normal]{proposition}
+\declaretheorem[name=Lema, style=normal]{lemma}
+\declaretheorem[name=Teorema, style=importante]{theorem}
+\declaretheorem[name=Definici\'on, style=importante]{definition}
+\declaretheorem[name=Propiedad, style=importante]{propiedad}
+\let\proof=\undefined
+\declaretheorem[name=Demostraci\'on, style=demostracion]{proof}
+
+% ============================
+% = Composición de la página =
+% ============================
+\usepackage[
+	a4paper,
+    textwidth=80ex,
+]{geometry}
+
+\linespread{1.069}
+\parskip=10pt plus 1pt minus .5pt
+\frenchspacing
+
+% ==============================
+% = Composición de los títulos =
+% ==============================
+\usepackage[explicit]{titlesec}
+
+\newcommand{\hsp}{\hspace{20pt}}
+\titleformat{\chapter}[hang]
+    {\Huge\sffamily\bfseries}
+    {\thechapter\hsp\textcolor{USred}{\vrule width 2pt}\hsp}{0pt}
+    {#1}
+\titleformat{\section}
+  {\normalfont\Large\sffamily\bfseries}{\thesection\space\space}
+  {1ex}
+  {#1}
+\titleformat{\subsection}
+  {\normalfont\large\sffamily}{\thesubsection\space\space}
+  {1ex}
+  {#1}
+\titleformat{\subsubsection}
+  {\normalfont\large\sffamily}{\thesubsubsection}
+  {1ex}
+  {#1}
+% =======================
+% = Cabeceras de página =
+% =======================
+\usepackage{fancyhdr}
+\usepackage{emptypage}
+\fancypagestyle{plain}{%
+    \fancyhf{}%
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+\fancypagestyle{tfg}{%
+    \fancyhf{}%
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+    \fancyhead[LE]{{\normalsize\color{USred}\bfseries\thepage}\quad
+                    \small\textsc{\MakeLowercase{\maintitle}}}
+    \fancyhead[RO]{\small\textsc{\MakeLowercase{\rightmark}}%
+                    \quad{\normalsize\bfseries\color{USred}\thepage}}%
+                    }
+
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=USred,
+  citecolor=USred,
+  urlcolor=USred
+}
+
+% =============================
+% = El documento empieza aquí =
+% =============================
+\begin{document}
+
+\maketitle
+
+\frontmatter
+
+\tableofcontents
+
+\mainmatter
+
+\chapter{Objetivos del proyecto}
+
+\paragraph{Situación.}
+Se parte de la premisa de que este proyecto se enmarca en una solicitud ficticia de una empresa dedicada al alquiler de viviendas en París, y que requiere conocer cómo conseguir que los clientes estén lo más satisfechos posible con la vivienda. Se toma como hipótesis de partida que una mayor satisfacción del cliente puede estar asociada con un mayor número de reservas, y en tanto que esto es así nace la necesidad de plantear soluciones basadas en ciencia de datos. El modelo se plantea, por tanto, para responder a las preguntas sobre cuáles son las variables asociadas con valoraciones altas del inmueble y cuáles son los factores que pueden orientar acciones empresariales.
+
+\paragraph{Complicación.}
+En este proyecto se utiliza el conjunto de datos inmobiliarios de Airbnb y se pretende modelar la variable "valoración". Esta variable es tal vez la más relevante del conjunto, pues es información que aporta el inquilino una vez finalizada la estancia y que posteriormente tendrá un impacto muy alto en las decisiones que tomen posibles futuros inquilinos. Las malas valoraciones pueden hacer que los potenciales inquilinos tiendan a explorar opciones alternativas en las que las valoraciones reflejen mayor satisfacción.
+
+\paragraph{Objetivos.}
+El primer objetivo es encontrar un modelo que responda las necesidades de negocio y, en paralelo, el desarrollo pretende aportar a la investigación sobre qué tipo de modelización es más adecuada para esta variable, creando tres enfoques distintos: continuo, categórico y ordinal. Estas tres maneras de modelizar la variable objetivo se comparan para determinar cuál resulta más adecuada, atendiendo no únicamente al error medio cometido sino a la bondad de ajuste en cada categoría. Se entiende que podría ser más conveniente un modelo capaz de producir predicciones en las categorías adecuadas que uno que simplemente minimiza el error medio, más aún cuando la variable tiene un carácter de evaluación.
+
+Objetivos secundarios del proyecto, y no por ello de menor relevancia, son la correcta extracción de datos, un tratamiento detallado, personalizado y adecuado de las distintas características, la ingeniería de variables, la visualización de datos y la interpretación de resultados que generen respuestas y puntos de acción.
+
+\chapter{Principales logros obtenidos}
+
+El proyecto entrega un modelo que clasifica cada anuncio de París en una \emph{banda de calidad} de valoración (de baja a excelente) a partir de información disponible al publicar o gestionar el anuncio. El enfoque elegido --clasificación por categorías con ajuste de umbrales-- supera con claridad una baseline que siempre predice la categoría más frecuente, y acierta mejor en los intervalos de altas de valoraciones, que concentran la mayor parte del mercado.
+
+\begin{itemize}
+    \item \textbf{Qué decide el modelo.} Asigna a cada alojamiento una banda de calidad interpretable, no solo una nota media, para priorizar dónde actuar.
+    \item \textbf{Dónde rinde mejor.} El acierto es mayor en las valoraciones altas (aprox.\ 4 de cada 10 anuncios bien clasificados en el conjunto de prueba; más alto aún en las bandas superiores). En categorías inferiores el margen de mejora es grande, dada la falta de datos.
+    \item \textbf{Qué factores priorizar.} Los tres enfoques de modelado coinciden en que ser \emph{superhost} y el número de inmuebles del anfitrión discriminan con fuerza entre bandas. En el modelo elegido también destacan servicios básicos (agua caliente, internet), el precio y permitir estancias largas.
+    \item \textbf{Cómo usarlo.} Sirve para diagnóstico y priorización offline; revisar perfiles en intervalos bajos o simular cambios de anuncio.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{sponsor_key_factors.png}
+    \caption{Principales factores que discriminan la categoría de calidad (modelo elegido).}
+    \label{fig:feature_importance}
+\end{figure}
+
+
+\chapter{Aproximación elegida}
+
+El proyecto se aborda como un encargo de ciencia de datos sobre valoraciones de alojamientos en París: se preparan las variables observables antes de conocer la nota global, se definen intervalos de valoraciones interpretables y se comparan tres formas de modelar la valoración (continua, por categorías y por categorías ordenadas). El detalle técnico de algoritmos e hiperparámetros se recoge en la memoria para analistas.
+
+\section{Preparación y gestión de los datos}
+Se trabaja con anuncios de París con valoración observada. Solo se usan variables observables antes de la valoración (por ejemplo, se excluyen puntuaciones parciales que aún no estarían disponibles) y se incluyen numerosas variables a partir del correcto tratamiento datos, por ejemplo, la variable tener agua caliente o no. Las categorías de intervalos de valoraciones se fijan buscando un equilibrio entre interpretación de negocio y cantidad suficiente por intervalo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{train_class_distribution.png}
+    \caption{Reparto de anuncios por banda de calidad en el conjunto de entrenamiento.}
+    \label{fig:train_class_distribution}
+\end{figure}
+
+\section{Contexto y requisitos del proyecto}
+El proyecto se plantea como un encargo ficticio a una empresa de alquiler vacacional. No hubo entrevistas reales con la organización; en su lugar se fijaron los siguientes supuestos, que condicionaron el diseño:
+
+\begin{itemize}
+    \item El objetivo de negocio es identificar variables asociadas a valoraciones altas
+    y orientar posibles acciones de anfitrión u operaciones (no predecir el precio ni
+    el volumen de reservas).
+    \item No deben usarse puntuaciones parciales de valoración (limpieza, ubicación,
+    etc.) como predictores, porque no estarían disponibles en el momento de la decisión
+    y constituirían una fuga de información (\emph{leakage}).
+    \item El análisis se limita a París, para evitar mezclar monedas, contextos
+    turísticos y mercados locales heterogéneos.
+    \item El cliente prefiere recomendaciones traducibles en acciones de negocio frente
+    a un único score continuo y opaco.
+\end{itemize}
+
+Se asume, como hipótesis de partida no demostrada en estos datos, que una mayor
+satisfacción puede asociarse a más actividad comercial.
+
+\section{Metodología de análisis}
+Los datos se dividen en entrenamiento, validación y prueba: las decisiones de ajuste se toman con validación y el conjunto de prueba se usa una sola vez para evaluar el rendimiento de los modelos. Se comparan la predicción de la nota continua y la clasificación por bandas (con y sin ajuste de la regla de decisión). La comparación se centra en qué formulación responde mejor al objetivo de negocio: minimizar el error numérico o acertar bien cada banda de calidad.
+
+\chapter{Descripción del modelo}
+\begin{itemize}
+	\item \textbf{Metodología básica.} Predicción de la categoría de valoración de un inmueble a partir de variables observables antes o al publicar el anuncio (perfil del anfitrión, precio, capacidad, servicios, política de estancias, etc.).
+	\item \textbf{Modelo.} Clasificador por bandas de calidad, calibrado y con umbrales de decisión ajustados para equilibrar el acierto entre categorías. El detalle técnico se recoge en la memoria para analistas.
+	\item \textbf{Uso previsto.} Diagnóstico y priorización \emph{offline} de alojamientos (por ejemplo, revisar anuncios en bandas bajas o simular perfiles).
+	\item \textbf{Limitaciones.} No basta para automatizar decisiones críticas; el modelo rinde mejor en intervalos de valoración altas, que concentran más datos.
+	\item \textbf{Rango de aplicación.}
+		\begin{itemize}
+			\item Unos 107.000 alojamientos registrados en París en el portal de Airbnb \parencite{airbnbParisStays}.
+			\item La metodología podría aplicarse a otros municipios mediante reentrenamiento y validación local, sin garantizar los mismos resultados por diferencias culturales, sociales y económicas.
+		\end{itemize}
+\end{itemize}
+
+\chapter{Principales resultados soportados por datos}
+El clasificador por categorías con optimización de umbrales de decisión equilibra mejor el acierto entre categorías que una baseline que siempre predice la categoría más frecuente. Una predicción continua de la nota reduce más el error medio en la escala 0--100, pero discrimina peor las bandas. No hay un único ganador para todos los objetivos: la elección depende de si el negocio prioriza el error numérico o la correcta clasificación por banda de calidad.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{sponsor_band_hit_rate.png}
+    \caption{Dónde acierta el modelo frente a una baseline, por banda de calidad.}
+    \label{fig:sponsor_band_hit_rate}
+\end{figure}
+
+El modelo predice mejor en las bandas altas de valoración, que concentran más anuncios; en categorías bajas el margen de mejora es grande, dada la falta de datos. La figura siguiente resume vairables que puedan ser de interés para negocio, aquellas variables que el modelo asocia con mejores valoraciones. A partir de estas características más relevantes se pueden plantear estrategias de acción sobre los inmuebles que serán seguidas por estudios estadísticos causales.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{sponsor_action_summary.png}
+    \caption{Palancas asociadas a mejores valoraciones (asociación del modelo, no causalidad).}
+    \label{fig:sponsor_action_summary}
+\end{figure}
+
+En conjunto, el modelo ayuda a la interpretación de a qué factores se les debe prestar atención y sientas las bases para post-análisis que creen directrices de negocio. El detalle de métricas, calibración y diagnósticos técnicos se recoge en la memoria para analistas.
+
+\chapter{Recomendaciones y siguientes pasos}
+
+Los siguientes cursos de acción se construyen a partir de los patrones que el modelo asocia con mejores valoraciones. Si se confirma causalidad en pruebas estadísticas controladas, mejorar las valoraciones con estos puntos de acción mejorarían la satisfacción del cliente.
+
+\begin{itemize}
+\item \textbf{Precio.} Precios más altos se asocian con mejores categorías en el modelo; se sugiere un experimento A/B para comprobar si existe causalidad. De demostrarse, las valoraciones podrían mejorar con mayor rédito y sin inversiones adicionales de capital.
+\item \textbf{Capacidad.} Más huéspedes se asocia con peores valoraciones; priorizar anuncios de capacidad reducida en pruebas A/B. De verificarse, la inversión sería baja: la implementación consistiría en reconvertir habitaciones de huéspedes en espacios que aporten servicios que falten en la vivienda.
+\item \textbf{Estancias largas.} Permitir estancias largas aparece ligado a intervalos de valoración alto; conviene acompañarlo de seguimiento operativo (ocupación, cancelaciones y valoración media).
+\item \textbf{\emph{Superhost}.} Alcanzar y mantener ese estatus se asocia con mejor valoración. Marca un estándar de comportamiento (respuesta rápida, bajos índices de cancelación) sin un gran esfuerzo en la empresa. El beneficio inmediato es mayor confianza del cliente por la certificación de la plataforma; el impacto real debe probarse estadísticamente.
+\end{itemize}
+
+\paragraph{Beneficios y riesgos de adoptar el modelo.}
+\begin{itemize}
+\item \textbf{Beneficios.} Priorizar acciones sobre anuncios en bandas bajas, alinear los inmuebles y operaciones con factores asociados a mejores valoraciones, y comunicar resultados de forma interpretable al resto de la organización.
+\item \textbf{Riesgos.} sesgo hacia valoraciones altas (donde hay más datos por la propia distribución de los mismos); uso indebido como automatización de precios o aceptación de reservas; exportar el modelo de París a otras localidades sin reentrenamiento y validación.
+\item \textbf{Mitigación.} Validar cada con experimentos A/B, limitar el uso a diagnóstico offline y seguimiento operativo del modelo para mejorar, y detectar cambios en el mercado o la política de la plataforma (inteligencia competitiva).
+\end{itemize}
+
+\backmatter
+\printbibliography[heading=bibintoc, title={Referencias}]
+\end{document}
