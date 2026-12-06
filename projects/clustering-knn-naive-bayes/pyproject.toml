@@ -4,7 +4,15 @@ version = "0.1.0"
 description = "TODO: one-line description of what this project does."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+    "scikit-learn>=1.5",
+    "scikit-learn-extra>=0.3.0",
+    "rpy2>=3.5",
+]
 
 [dependency-groups]
 dev = [
